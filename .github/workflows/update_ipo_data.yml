@@ -17,11 +17,15 @@ jobs:
   scrape:
     runs-on: ubuntu-latest
     steps:
+      # This repo uses SHA-256 object ids, which actions/checkout cannot fetch.
+      # A plain clone detects the object format from the remote.
       - name: Checkout repository
-        uses: actions/checkout@v4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 20 --branch "$GITHUB_REF_NAME" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
