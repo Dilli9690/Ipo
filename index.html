@@ -230,20 +230,9 @@
       </div>
 
       <section class="space-y-2">
-        <h4 class="text-sm font-bold">Live sync (owner)</h4>
-        <p id="sync-token-state" class="text-xs text-slate-500 dark:text-slate-400"></p>
-        <p class="text-xs text-slate-500 dark:text-slate-400"><a id="sync-token-create" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Create a token ↗</a> · repository access: only this repo · permissions: Actions read &amp; write. Stored only in this browser.</p>
-        <div id="sync-token-saved" class="hidden flex items-center gap-2">
-          <span class="flex-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">✓ Token saved in this browser. No need to paste it again until it expires.</span>
-          <button id="sync-token-replace" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Replace</button>
-          <button id="sync-token-remove" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-rose-600">Remove</button>
-        </div>
-        <div id="sync-token-form" class="flex gap-2">
-          <label for="sync-token-input" class="sr-only">GitHub token</label>
-          <input id="sync-token-input" type="password" autocomplete="off" placeholder="github_pat_…" class="flex-1 min-w-0 text-base sm:text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button id="sync-token-save" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save</button>
-        </div>
-        <p class="text-xs"><a id="run-scraper-link" href="https://github.com/Dilli9690/Ipo/actions/workflows/update_ipo_data.yml" target="_blank" rel="noopener" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Open the scraper on GitHub ↗</a></p>
+        <h4 class="text-sm font-bold">Fresh GMP on demand</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400">The scraper runs automatically every 30 minutes on weekdays (9:30 AM to 6 PM IST). To run it now, open it on GitHub and tap <b>Run workflow</b>. Only the repo owner can. This page refreshes by itself when the new data lands.</p>
+        <a id="run-scraper-link" data-run-scraper href="https://github.com/Dilli9690/Ipo/actions/workflows/update_ipo_data.yml" target="_blank" rel="noopener" class="inline-flex px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Run scraper on GitHub ↗</a>
       </section>
 
       <section class="space-y-2 border-t border-slate-200 dark:border-slate-700 pt-4">
@@ -765,60 +754,23 @@
     });
 
     // ---------- Sync ----------
-    // On GitHub Pages (<user>.github.io/<repo>/) the repo is read from the address; elsewhere it falls back to this one.
+    // Sync loads the newest scraped data. Fresh scraping is started on GitHub ("Run workflow"),
+    // which only the repo owner can do, so the page needs no token, server or sign-in.
     const GH_REPO = (() => {
       const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
       const repo = location.pathname.split('/').filter(Boolean)[0];
       return m && repo ? `${m[1]}/${repo}` : 'Dilli9690/Ipo';
     })();
+    const WORKFLOW_URL = `https://github.com/${GH_REPO}/actions/workflows/update_ipo_data.yml`;
     // The API serves the newest commit at once; raw.githubusercontent and Pages can lag by minutes.
     const DATA_SOURCES = [
       { url: `https://api.github.com/repos/${GH_REPO}/contents/data/ipo_data.json?ref=main`, headers: { Accept: 'application/vnd.github.raw+json' } },
       { url: `https://raw.githubusercontent.com/${GH_REPO}/main/data/ipo_data.json` },
       { url: './data/ipo_data.json' }
     ];
-    const TOKEN_KEY = 'ipo_pulse_sync_token';
-    const WORKFLOW_FILE = 'update_ipo_data.yml';
-    const getSyncToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    try { localStorage.removeItem('ipo_pulse_sync_token'); } catch (e) {} // retired pasted-token setup
     let lastDataStamp = null;
-
-    async function gh(path, opts = {}) {
-      const res = await fetch(`https://api.github.com/repos/${GH_REPO}${path}`, {
-        ...opts, cache: 'no-store',
-        headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${getSyncToken()}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) }
-      });
-      if (res.status === 401) throw new Error('GitHub token is invalid or expired');
-      if (res.status === 403 || res.status === 404) throw new Error('Token lacks Actions access to ' + GH_REPO);
-      if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
-      return res;
-    }
-
-    // Starts the scraper workflow and waits for it to finish. Reports progress through onStep(text).
-    async function runScraperWorkflow(onStep) {
-      const startedAt = Date.now();
-      onStep('Starting');
-      await gh(`/actions/workflows/${WORKFLOW_FILE}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
-      let runId = null;
-      while (Date.now() - startedAt < 4 * 60 * 1000) {
-        await sleep(4000);
-        const secs = Math.round((Date.now() - startedAt) / 1000);
-        if (!runId) {
-          const list = await (await gh(`/actions/workflows/${WORKFLOW_FILE}/runs?event=workflow_dispatch&per_page=5`)).json();
-          const run = (list.workflow_runs || []).find(r => new Date(r.created_at).getTime() >= startedAt - 60000);
-          if (run) runId = run.id;
-          onStep(`Queued ${secs}s`);
-          continue;
-        }
-        const run = await (await gh(`/actions/runs/${runId}`)).json();
-        if (run.status === 'completed') {
-          if (run.conclusion !== 'success') throw new Error('Scraper run ' + run.conclusion + ' · see the Actions tab on GitHub');
-          return;
-        }
-        onStep(`Scraping ${secs}s`);
-      }
-      throw new Error('Scraper is taking too long · check the Actions tab on GitHub');
-    }
+    let watch = null;
 
     async function loadPayload() {
       let lastErr;
@@ -851,9 +803,19 @@
       return parts.length ? parts.join(' · ') : 'no GMP changes (grey market is quiet)';
     }
 
-    function showSyncResult(text, ok = true) {
+    // Result line under the header. withRun adds the "Run scraper on GitHub" link.
+    function showSyncResult(text, ok = true, withRun = false) {
       const el = $('sync-result');
       el.textContent = text;
+      if (withRun) {
+        el.append(' · ');
+        const a = document.createElement('a');
+        a.href = WORKFLOW_URL; a.target = '_blank'; a.rel = 'noopener';
+        a.dataset.runScraper = '';
+        a.className = 'underline font-bold';
+        a.textContent = 'Run scraper on GitHub ↗';
+        el.append(a);
+      }
       el.className = `mt-2 rounded-xl border px-3 py-2 text-xs font-semibold ${ok
         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
         : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'}`;
@@ -863,8 +825,7 @@
       const rows = Array.isArray(payload) ? payload : payload.ipos;
       if (!Array.isArray(rows) || !rows.length) throw new Error('Empty feed');
       ipoData = rows;
-      const updated = payload.updated_at || 'Synced';
-      $('snapshot-badge').textContent = 'Live · scraped ' + updated;
+      $('snapshot-badge').textContent = 'Live · scraped ' + (payload.updated_at || 'recently');
       $('sync-note-text').textContent = payload.sync_status
         ? payload.sync_status + ' · GMP is unofficial'
         : 'GMP is unofficial & unregulated · SEBI advisories: 23 Nov & 16 Dec 2026';
@@ -874,7 +835,7 @@
 
     async function fetchLiveJson(manual = false) {
       const btn = $('refresh-live-btn');
-      if (manual) { btn.disabled = true; btn.textContent = '↻ Syncing…'; }
+      if (manual && !watch) { btn.disabled = true; btn.textContent = '↻ Syncing…'; }
       try {
         const payload = await loadPayload();
         const prevStamp = lastDataStamp, before = ipoData;
@@ -882,60 +843,54 @@
         if (!manual && prevStamp && payload.updated_at === prevStamp) return;
         applyPayload(payload);
         if (manual) {
-          const tip = ' · to scrape fresh data on demand, save your GitHub token in Settings';
           showSyncResult(payload.updated_at && payload.updated_at === prevStamp
-            ? 'Already showing the latest scrape (' + payload.updated_at + ')' + tip
-            : 'Loaded scrape from ' + (payload.updated_at || 'unknown time') + ' · ' + describeChanges(before, payload.ipos || []) + tip);
+            ? 'Already showing the latest scrape (' + payload.updated_at + ')'
+            : 'Loaded scrape from ' + (payload.updated_at || 'unknown time') + ' · ' + describeChanges(before, payload.ipos || []), true, true);
         }
       } catch (e) {
         if (manual) showSyncResult('Could not reach the data feed · showing the built-in data', false);
       } finally {
-        if (manual) { btn.disabled = false; btn.textContent = '↻ Sync'; }
+        if (manual && !watch) { btn.disabled = false; btn.textContent = '↻ Sync'; }
       }
     }
 
-    async function syncNow() {
+    // After "Run scraper on GitHub": check every 15 s until a newer scrape lands (up to 6 min).
+    function watchForScrape() {
+      if (watch) return;
       const btn = $('refresh-live-btn');
-      if (!getSyncToken()) return fetchLiveJson(true);
+      const startStamp = lastDataStamp, before = ipoData, t0 = Date.now();
+      const stop = () => { clearInterval(watch); watch = null; btn.disabled = false; btn.textContent = '↻ Sync'; };
       btn.disabled = true;
-      try {
-        await runScraperWorkflow(step => { btn.textContent = '↻ ' + step + '…'; });
-        btn.textContent = '↻ Loading…';
-        const payload = await (await gh('/contents/data/ipo_data.json?ref=main', { headers: { Accept: 'application/vnd.github.raw+json' } })).json();
-        const before = ipoData;
-        applyPayload(payload);
-        if (payload.sync_status) showSyncResult('Scraper ran, but the GMP sites blocked it · kept data from ' + (payload.updated_at || 'last run'), false);
-        else showSyncResult('Scraped just now (' + payload.updated_at + ') · ' + describeChanges(before, payload.ipos || []));
-      } catch (e) {
-        const inViewer = !location.hostname.endsWith('github.io') && !['localhost', '127.0.0.1'].includes(location.hostname);
-        showSyncResult('Sync failed: ' + (e.message || 'unknown error') + (inViewer ? ' · live sync works on the GitHub Pages site' : ''), false);
-      } finally {
-        btn.disabled = false; btn.textContent = '↻ Sync';
-      }
+      btn.textContent = '↻ Waiting…';
+      showSyncResult('On GitHub, tap "Run workflow" (green button) and come back. This page updates by itself in about a minute.');
+      watch = setInterval(async () => {
+        const secs = Math.round((Date.now() - t0) / 1000);
+        btn.textContent = `↻ Waiting ${secs}s…`;
+        try {
+          const payload = await loadPayload();
+          if (payload.updated_at && payload.updated_at !== startStamp) {
+            stop();
+            applyPayload(payload);
+            if (payload.sync_status) showSyncResult('Scraper ran, but the GMP sites blocked it · kept data from ' + payload.updated_at, false);
+            else showSyncResult('Scraped just now (' + payload.updated_at + ') · ' + describeChanges(before, payload.ipos || []));
+            showToast('Fresh data loaded');
+            return;
+          }
+        } catch (e) {}
+        if (Date.now() - t0 > 6 * 60 * 1000) {
+          stop();
+          showSyncResult('No new scrape arrived. If you started it, check its progress on GitHub', false, true);
+        }
+      }, 15000);
     }
-    $('refresh-live-btn').addEventListener('click', syncNow);
 
-    function renderTokenState() {
-      const has = !!getSyncToken();
-      $('sync-token-state').textContent = has ? 'Connected: Sync runs the scraper on GitHub (about 1 minute).' : 'Not connected: Sync loads the latest saved scrape.';
-      $('sync-token-saved').classList.toggle('hidden', !has);
-      $('sync-token-form').classList.toggle('hidden', has);
-      $('refresh-live-btn').title = has ? 'Run the scraper now and load fresh data' : 'Load the latest scraped data';
-    }
-    $('sync-token-save').addEventListener('click', () => {
-      const input = $('sync-token-input'), val = input.value.trim();
-      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(val)) { showToast('That does not look like a GitHub token'); return; }
-      try { localStorage.setItem(TOKEN_KEY, val); } catch (e) { showToast('This browser blocks saving the token'); return; }
-      input.value = ''; renderTokenState(); showToast('Sync token saved in this browser');
-    });
-    $('sync-token-replace').addEventListener('click', () => { $('sync-token-saved').classList.add('hidden'); $('sync-token-form').classList.remove('hidden'); $('sync-token-input').focus(); });
-    $('sync-token-remove').addEventListener('click', () => { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} renderTokenState(); showToast('Sync token removed'); });
-    $('sync-token-create').href = `https://github.com/settings/personal-access-tokens/new?name=IPO+Pulse+Sync&description=Lets+the+IPO+Pulse+Sync+button+run+the+scraper&target_name=${GH_REPO.split('/')[0]}&expires_in=90&actions=write&contents=read`;
-    $('run-scraper-link').href = `https://github.com/${GH_REPO}/actions/workflows/${WORKFLOW_FILE}`;
+    $('refresh-live-btn').addEventListener('click', () => fetchLiveJson(true));
+    // Any "Run scraper on GitHub" link opens GitHub in a new tab and starts watching for the result.
+    document.addEventListener('click', e => { if (e.target.closest('[data-run-scraper]')) { $('settings-modal').classList.add('hidden'); watchForScrape(); } });
+    $('run-scraper-link').href = WORKFLOW_URL;
 
     // ---------- Start ----------
     updateThemeBtn();
-    renderTokenState();
     route();
     fetchLiveJson(false);
     setInterval(() => { if (!document.hidden) fetchLiveJson(false); }, 5 * 60 * 1000);
