@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# A Sync-button run and a scheduled run never push at the same time.
+concurrency:
+  group: scrape-ipo-data
+  cancel-in-progress: false
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
@@ -23,6 +28,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Test merge logic
+        run: |
+          pip install pytest
+          python -m pytest -q tests
+
       - name: Run IPO GMP scraper
         run: python scraper.py
 
@@ -35,5 +45,6 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "Auto-update IPO GMP snapshot"
+            git pull --rebase origin main
             git push
           fi

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -145,30 +145,146 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
     return results
 
 
-def merge_with_existing(fresh: list[dict[str, Any]], existing: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Preserve rich metadata (lot sizes, allotment/listing dates, sub counts) when merging."""
-    old_map = {item["id"]: item for item in existing if "id" in item}
+# Words that sources add or drop inconsistently ("Carlsberg India Limited" vs "Carlsberg India").
+NAME_STOPWORDS = {"limited", "ltd", "pvt", "private", "the", "ipo", "sme", "co", "company", "india", "trust", "inc"}
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+EMPTY = (None, "TBA", "", "—")
+# How long a CLOSED (not yet LISTED) IPO stays in the feed after its close date.
+CLOSED_RETENTION_DAYS = 21
+
+
+def name_tokens(text: str) -> list[str]:
+    return [t for t in slugify(text).split("-") if t and t not in NAME_STOPWORDS]
+
+
+def names_match(a: list[str], b: list[str]) -> bool:
+    """True when the shorter token list is a prefix of the longer one.
+    Tokens match when one starts with the other ("tech" ~ "technologies")."""
+    if not a or not b:
+        return False
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    if len(short) == 1 and len(short[0]) < 4:
+        return False  # too ambiguous to match on a single short token
+    return all(x.startswith(y) or y.startswith(x) for x, y in zip(short, long_))
+
+
+def find_previous(row: dict[str, Any], existing: list[dict[str, Any]], used: set[str]) -> dict[str, Any] | None:
+    by_id = {p["id"]: p for p in existing if p.get("id") and p["id"] not in used}
+    if row["id"] in by_id:
+        return by_id[row["id"]]
+    tokens = name_tokens(row["name"])
+    for prev in by_id.values():
+        if names_match(tokens, name_tokens(prev.get("name", ""))) or names_match(tokens, name_tokens(prev["id"])):
+            return prev
+    return None
+
+
+def parse_date_label(label: str | None, today: date) -> date | None:
+    """Parse '17 Dec', '21 Dec 2026', '17-Dec-26' or 'Dec 17'. A missing year is
+    taken as the one that puts the date closest to today (handles Dec/Jan rollover)."""
+    if not label:
+        return None
+    text = label.lower()
+    month = next((MONTHS[m] for m in MONTHS if re.search(rf"\b{m}[a-z]*", text)), None)
+    if month is None:
+        return None
+    nums = [int(n) for n in re.findall(r"\d+", text)]
+    day_nums = [n for n in nums if 1 <= n <= 31]
+    if not day_nums:
+        return None
+    day = day_nums[0]
+    years = [n for n in nums if n >= 1000] or [2000 + n for n in nums[1:] if 20 <= n <= 99]
+    candidates = [years[0]] if years else [today.year - 1, today.year, today.year + 1]
+    parsed = []
+    for y in candidates:
+        try:
+            parsed.append(date(y, month, day))
+        except ValueError:
+            pass
+    return min(parsed, key=lambda d: abs((d - today).days)) if parsed else None
+
+
+def status_from_dates(item: dict[str, Any], today: date) -> str:
+    current = item.get("status") or "UPCOMING"
+    if current == "LISTED":
+        return current
+    try:
+        open_d = date.fromisoformat(item["openDate"]) if item.get("openDate") else None
+        close_d = date.fromisoformat(item["closeDate"]) if item.get("closeDate") else None
+    except ValueError:
+        return current
+    if close_d and today > close_d:
+        return "CLOSED"
+    if open_d and today < open_d:
+        return "UPCOMING"
+    if open_d and (close_d is None or today <= close_d):
+        return "OPEN"
+    return current
+
+
+def fill_dates(row: dict[str, Any], today: date) -> None:
+    for iso_key, label_key in (("openDate", "openLabel"), ("closeDate", "closeLabel")):
+        if row.get(iso_key):
+            continue
+        parsed = parse_date_label(row.get(label_key), today)
+        if parsed:
+            row[iso_key] = parsed.isoformat()
+            row[label_key] = parsed.strftime("%d %b %Y")
+
+
+def merge_with_existing(
+    fresh: list[dict[str, Any]], existing: list[dict[str, Any]], today: date | None = None
+) -> list[dict[str, Any]]:
+    """Merge scraped rows into the existing snapshot.
+
+    - Matches renamed rows ("Carlsberg India Limited") to existing ids so watchlists survive.
+    - Keeps rich metadata (lot size, allotment/listing dates, subscription) the source lacks.
+    - Keeps IPOs the source stopped listing, and derives every status from its dates.
+    """
+    today = today or datetime.now(IST).date()
     merged: list[dict[str, Any]] = []
+    used: set[str] = set()
 
     for row in fresh:
-        prev = old_map.get(row["id"])
+        prev = find_previous(row, existing, used)
         if prev:
+            used.add(prev["id"])
+            row["id"], row["name"] = prev["id"], prev.get("name", row["name"])
             for key in (
                 "openDate", "closeDate", "allotmentDate", "listingDate",
                 "lotSize", "minInv", "issueSize", "totalSub", "retailSub",
-                "qibSub", "niiSub",
+                "qibSub", "niiSub", "actualGain",
             ):
-                if row.get(key) in (None, "TBA", "") and prev.get(key) not in (None, "TBA", ""):
+                if row.get(key) in EMPTY and prev.get(key) not in EMPTY:
                     row[key] = prev[key]
+                    if key == "totalSub" and prev.get("subNote"):
+                        row["subNote"] = prev["subNote"]
+            for label_key in ("openLabel", "closeLabel"):
+                if prev.get(label_key) not in EMPTY and row.get(label_key) in EMPTY:
+                    row[label_key] = prev[label_key]
+        fill_dates(row, today)
         merged.append(row)
 
-    # Keep historical CLOSED and LISTED IPO records so tabs never go empty
-    fresh_ids = {item["id"] for item in merged if "id" in item}
+    # Keep every IPO the source no longer lists: upcoming ones may simply be missing
+    # from today's page, and closed/listed ones feed the history and accuracy tabs.
     for prev in existing:
-        if prev.get("status") in ("CLOSED", "LISTED") and prev.get("id") not in fresh_ids:
-            merged.append(prev)
+        if prev.get("id") and prev["id"] not in used:
+            merged.append(dict(prev))
 
-    return merged
+    return finalize(merged, today)
+
+
+def finalize(items: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
+    """Recompute statuses from dates and drop CLOSED IPOs past the retention window."""
+    out = []
+    for item in items:
+        item["status"] = status_from_dates(item, today)
+        if item["status"] == "CLOSED" and item.get("closeDate"):
+            if (today - date.fromisoformat(item["closeDate"])).days > CLOSED_RETENTION_DAYS:
+                continue
+        out.append(item)
+    return out
 
 
 def load_existing() -> dict[str, Any]:
@@ -210,6 +326,9 @@ def main() -> None:
             print(f"WARN: {source_name} failed ({type(exc).__name__}: {exc})")
 
     # Even if external sites blocked GitHub Actions IPs, record last_checked_at cleanly
+    # Statuses still roll forward with the calendar (UPCOMING -> OPEN -> CLOSED).
+    current["ipos"] = finalize(current.get("ipos", []), datetime.now(IST).date())
+    current["count"] = len(current["ipos"])
     current["last_checked_at"] = now_ist
     current["sync_status"] = f"Fallback snapshot kept (last check failed at {now_ist})"
     DATA_PATH.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")

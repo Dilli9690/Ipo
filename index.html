@@ -130,7 +130,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="refresh-live-btn" class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition-all shadow-sm shadow-emerald-500/20" title="Sync Live JSON">↻ Sync</button>
+          <button id="refresh-live-btn" class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white transition-all shadow-sm shadow-emerald-500/20" title="Load the newest data the scraper has saved">↻ Sync</button>
           <button id="open-import-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Import JSON">JSON</button>
           <button id="export-csv-btn" class="hidden sm:inline-flex text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">CSV</button>
           <button id="theme-toggle-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Toggle Theme">☀️</button>
@@ -150,7 +150,10 @@
     <!-- Subtle Toast / Sync Status -->
     <div id="sync-note-bar" class="mt-2.5 flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
       <span id="sync-note-text" class="truncate">GMP is unofficial &amp; unregulated · SEBI advisories: 23 Nov &amp; 16 Dec 2026</span>
-      <span id="toast-msg" class="hidden text-emerald-600 dark:text-emerald-400 font-semibold shrink-0"></span>
+      <span class="flex items-center gap-2 shrink-0">
+        <span id="toast-msg" class="hidden text-emerald-600 dark:text-emerald-400 font-semibold"></span>
+        <a id="run-scraper-link" href="https://github.com/Dilli9690/Ipo/actions/workflows/update_ipo_data.yml" target="_blank" rel="noopener" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline" title="Open the GitHub workflow and press Run workflow to scrape fresh GMP now (repo owner only)">Run scraper ↗</a>
+      </span>
     </div>
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
@@ -526,6 +529,25 @@
     </footer>
   </div>
 
+  <!-- Mobile Bottom Nav (below md) -->
+  <nav class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 px-1 pt-1.5" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.375rem);" aria-label="Sections">
+    <button data-tab="dashboard" class="mob-tab-btn mob-tab-active flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400" aria-label="Dashboard">
+      <span class="mob-icon-bg rounded-xl px-3 py-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Dashboard
+    </button>
+    <button data-tab="picks" class="mob-tab-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400" aria-label="Top Picks and Calendar">
+      <span class="mob-icon-bg rounded-xl px-3 py-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M3 10h18M8 3v4M16 3v4"/></svg></span>Picks
+    </button>
+    <button data-tab="compare" class="mob-tab-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400" aria-label="Compare">
+      <span class="mob-icon-bg rounded-xl px-3 py-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 4v16M15 4v16M4 8h5M15 16h5"/></svg></span>Compare
+    </button>
+    <button data-tab="accuracy" class="mob-tab-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400" aria-label="GMP Accuracy">
+      <span class="mob-icon-bg rounded-xl px-3 py-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></span>Accuracy
+    </button>
+    <button data-tab="simulator" class="mob-tab-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400" aria-label="Profit Simulator">
+      <span class="mob-icon-bg rounded-xl px-3 py-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path stroke-linecap="round" d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg></span>Simulator
+    </button>
+  </nav>
+
   <!-- IPO Detail Modal -->
   <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
@@ -549,14 +571,25 @@
 
   <!-- JSON Import Modal -->
   <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Update Dashboard Data (JSON)</h3>
+        <h3 class="text-base font-bold">Data &amp; Sync Settings</h3>
         <button id="close-import-btn" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Paste a JSON array of IPO objects to refresh the dashboard instantly (for example, from a future update).</p>
       <textarea id="import-textarea" rows="8" class="w-full font-mono text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder='[{"id":"sample","name":"Sample Co","type":"Mainboard","status":"OPEN","openDate":"2026-12-20","closeDate":"2026-12-22","openLabel":"20 Dec","closeLabel":"22 Dec","priceBand":"₹100–₹105","upperPrice":105,"gmp":20,"gmpRange":"₹20","gmpPct":19.05,"estListing":125}]'></textarea>
       <div id="import-error" class="hidden text-xs text-rose-600 font-medium"></div>
+      <div class="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
+        <h4 class="text-sm font-bold">Owner sync (run scraper from the Sync button)</h4>
+        <p id="sync-token-state" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        <p class="text-xs text-slate-500 dark:text-slate-400"><a id="sync-token-create" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline">Create a token ↗</a> · repository access: only this repo · permissions: Actions read &amp; write. It is stored only in this browser.</p>
+        <div class="flex gap-2">
+          <label for="sync-token-input" class="sr-only">GitHub token</label>
+          <input id="sync-token-input" type="password" autocomplete="off" placeholder="github_pat_…" class="flex-1 min-w-0 text-base sm:text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button id="sync-token-save" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save</button>
+          <button id="sync-token-remove" class="hidden px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-rose-600">Remove</button>
+        </div>
+      </div>
       <div class="flex justify-end gap-2">
         <button id="reset-default-data-btn" class="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Restore 19 Dec Data</button>
         <button id="apply-import-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Apply Data</button>
@@ -1109,6 +1142,7 @@
           btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
         }
       });
+      document.querySelectorAll('.mob-tab-btn').forEach(b => b.classList.toggle('mob-tab-active', b.dataset.tab === tabName));
       if (tabName === 'dashboard') renderCharts();
       if (tabName === 'accuracy') renderAccuracy();
       if (tabName === 'compare') renderCompare();
@@ -1177,18 +1211,38 @@
       document.getElementById('scen-bull').textContent = `${lotProfit >= 0 ? '+' : '-'}${formatINR(Math.abs(lotProfit * 1.5))}`;
     }
 
-    function exportCSV() {
+    // Resolves to the Claude viewer's downloads API, or null on GitHub Pages / local files.
+    const downloadsReady = (async () => {
+      try { return window.claude?.use ? await window.claude.use('downloads') : null; } catch (e) { return null; }
+    })();
+
+    async function exportCSV() {
       const items = getFiltered();
       const header = ['Company','Type','Status','Open Date','Close Date','Allotment','Listing','Price Band','Lot Size','GMP Rs','GMP %','Est Listing','Total Sub','Retail Sub'];
       const lines = [header.join(',')].concat(items.map(i => [
         `"${i.name}"`, i.type, i.status, `"${i.openLabel||''}"`, `"${i.closeLabel||''}"`, `"${i.allotmentDate||''}"`, `"${i.listingDate||''}"`,
         `"${i.priceBand}"`, i.lotSize ?? '', i.gmp ?? '', i.gmpPct ?? '', i.estListing ?? '', i.totalSub ?? '', i.retailSub ?? ''
       ].join(',')));
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const csv = lines.join('\n');
+      const filename = 'ipo_pulse_snapshot.csv';
+
+      // Inside the Claude artifact viewer, plain downloads are blocked: save through its downloads capability.
+      const dl = await downloadsReady;
+      if (dl) {
+        try {
+          await dl.save({ filename, data: csv });
+          showToast('CSV saved');
+        } catch (err) {
+          showToast(err?.code === 'declined' ? 'Download cancelled' : 'CSV download unavailable here');
+        }
+        return;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'ipo_pulse_snapshot.csv';
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1308,35 +1362,185 @@
     });
 
     
-    async function fetchLiveJson(manual = false) {
+    // On GitHub Pages (<user>.github.io/<repo>/) read the newest commit straight from the repo:
+    // the scraper's commit shows up there at once, while Pages takes a minute or two to redeploy.
+    const GH_REPO = (() => {
+      const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+      const repo = location.pathname.split('/').filter(Boolean)[0];
+      return m && repo ? `${m[1]}/${repo}` : 'Dilli9690/Ipo';
+    })();
+    const DATA_URLS = [
+      ...(location.hostname.endsWith('github.io') ? [`https://raw.githubusercontent.com/${GH_REPO}/main/data/ipo_data.json`] : []),
+      './data/ipo_data.json'
+    ];
+    let lastDataStamp = null;
+    let lastCheckedStamp = null;
+
+    // ---- Owner-only "real" sync: start the scraper workflow with a token kept in this browser ----
+    const TOKEN_KEY = 'ipo_pulse_sync_token';
+    const WORKFLOW_FILE = 'update_ipo_data.yml';
+    const getSyncToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    async function gh(path, opts = {}) {
+      const res = await fetch(`https://api.github.com/repos/${GH_REPO}${path}`, {
+        ...opts,
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${getSyncToken()}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(opts.headers || {})
+        }
+      });
+      if (res.status === 401) throw new Error('GitHub token is invalid or expired');
+      if (res.status === 403 || res.status === 404) throw new Error('Token lacks Actions access to ' + GH_REPO);
+      if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+      return res;
+    }
+
+    // Starts the workflow and waits for it to finish. Reports progress through onStep(text).
+    async function runScraperWorkflow(onStep) {
+      const startedAt = Date.now();
+      onStep('Starting');
+      await gh(`/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
+        method: 'POST',
+        body: JSON.stringify({ ref: 'main' })
+      });
+
+      let runId = null;
+      while (Date.now() - startedAt < 4 * 60 * 1000) {
+        await sleep(4000);
+        const secs = Math.round((Date.now() - startedAt) / 1000);
+        if (!runId) {
+          const list = await (await gh(`/actions/workflows/${WORKFLOW_FILE}/runs?event=workflow_dispatch&per_page=5`)).json();
+          const run = (list.workflow_runs || []).find(r => new Date(r.created_at).getTime() >= startedAt - 15000);
+          if (run) runId = run.id;
+          onStep(`Queued ${secs}s`);
+          continue;
+        }
+        const run = await (await gh(`/actions/runs/${runId}`)).json();
+        if (run.status === 'completed') {
+          if (run.conclusion !== 'success') throw new Error('Scraper run ' + run.conclusion + ' · see Actions tab');
+          return;
+        }
+        onStep(`Scraping ${secs}s`);
+      }
+      throw new Error('Scraper is taking too long · check the Actions tab');
+    }
+
+    // Reads the file straight from the repo through the API: no CDN cache, so it is the commit that just landed.
+    async function loadPayloadFromApi() {
+      const res = await gh('/contents/data/ipo_data.json?ref=main', { headers: { Accept: 'application/vnd.github.raw+json' } });
+      return res.json();
+    }
+
+    function applyPayload(payload) {
+      const rows = Array.isArray(payload) ? payload : payload.ipos;
+      if (!Array.isArray(rows) || !rows.length) throw new Error('Empty feed');
+      ipoData = rows;
+      const updatedLabel = payload.updated_at || 'Synced';
+      const checkedLabel = payload.last_checked_at && payload.last_checked_at !== updatedLabel ? ' · Checked ' + payload.last_checked_at : '';
+      document.getElementById('snapshot-badge').textContent = 'Live: ' + updatedLabel + checkedLabel;
+      document.getElementById('snapshot-badge-desktop').textContent = updatedLabel;
+      document.getElementById('sync-note-text').textContent = payload.sync_status
+        ? payload.sync_status + ' · SEBI advisory: GMP is unofficial'
+        : 'GMP is unofficial & unregulated · SEBI advisories: 23 Nov & 16 Dec 2026';
+      populateSimulator();
+      renderKPIs();
+      renderList();
+      renderCharts();
+      renderCalendar();
+      renderCompare();
+      lastDataStamp = payload.updated_at || null;
+      lastCheckedStamp = payload.last_checked_at || payload.updated_at || null;
+      return rows.length;
+    }
+
+    async function syncNow() {
+      const btn = document.getElementById('refresh-live-btn');
+      if (!getSyncToken()) return fetchLiveJson(true);
+      btn.disabled = true;
       try {
-        const res = await fetch('./data/ipo_data.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const payload = await res.json();
-        const rows = Array.isArray(payload) ? payload : payload.ipos;
-        if (!Array.isArray(rows) || !rows.length) throw new Error('Empty feed');
-        ipoData = rows;
-        const badge = document.getElementById('snapshot-badge');
-        const updatedLabel = payload.updated_at || 'Synced';
-        const checkedLabel = payload.last_checked_at && payload.last_checked_at !== updatedLabel ? ' · Checked ' + payload.last_checked_at : '';
-        if (badge) badge.textContent = 'Live: ' + updatedLabel + checkedLabel;
-        const dBadge = document.getElementById('snapshot-badge-desktop');
-        if (dBadge) dBadge.textContent = updatedLabel;
-        const noteEl = document.getElementById('sync-note-text');
-        if (noteEl && payload.sync_status) noteEl.textContent = payload.sync_status + ' · SEBI advisory: GMP is unofficial';
-        populateSimulator();
-        renderKPIs();
-        renderList();
-        renderCharts();
-        renderCalendar();
-        renderCompare();
-        if (manual) showToast('Synced ' + rows.length + ' IPOs');
+        await runScraperWorkflow(step => { btn.textContent = '↻ ' + step + '…'; });
+        btn.textContent = '↻ Loading…';
+        const payload = await loadPayloadFromApi();
+        const count = applyPayload(payload);
+        showToast(payload.sync_status
+          ? 'Sources blocked the scraper · kept data from ' + (payload.updated_at || 'last run')
+          : 'Scraped fresh · ' + count + ' IPOs at ' + payload.updated_at);
       } catch (e) {
-        if (manual) showToast('Using built-in snapshot (deploy on GitHub Pages for auto-sync)');
+        showToast(e.message || 'Sync failed');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Sync';
       }
     }
 
-    document.getElementById('refresh-live-btn').addEventListener('click', () => fetchLiveJson(true));
+    async function loadPayload() {
+      let lastErr;
+      for (const url of DATA_URLS) {
+        try {
+          const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr;
+    }
+
+    async function fetchLiveJson(manual = false) {
+      const btn = document.getElementById('refresh-live-btn');
+      if (manual) { btn.disabled = true; btn.textContent = '↻ Syncing…'; }
+      try {
+        const payload = await loadPayload();
+        const prevStamp = lastDataStamp;
+        const count = applyPayload(payload);
+        if (manual) {
+          showToast(payload.updated_at && payload.updated_at === prevStamp
+            ? 'Already latest · scraped ' + payload.updated_at
+            : 'Loaded ' + count + ' IPOs · scraped ' + (payload.updated_at || 'unknown time'));
+        }
+      } catch (e) {
+        if (manual) showToast('Could not load data feed · showing built-in snapshot');
+      } finally {
+        if (manual) { btn.disabled = false; btn.textContent = '↻ Sync'; }
+      }
+    }
+
+    document.getElementById('refresh-live-btn').addEventListener('click', syncNow);
+
+    // Owner sync token settings (inside the JSON modal)
+    function renderTokenState() {
+      const has = !!getSyncToken();
+      document.getElementById('sync-token-state').textContent = has
+        ? 'Connected: Sync runs the scraper (about 1 min).'
+        : 'Not connected: Sync only reloads the last scraped data.';
+      document.getElementById('sync-token-remove').classList.toggle('hidden', !has);
+      document.getElementById('refresh-live-btn').title = has
+        ? 'Run the scraper on GitHub now and load fresh data'
+        : 'Load the newest data the scraper has saved';
+    }
+    document.getElementById('sync-token-save').addEventListener('click', () => {
+      const input = document.getElementById('sync-token-input');
+      const val = input.value.trim();
+      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(val)) { showToast('That does not look like a GitHub token'); return; }
+      try { localStorage.setItem(TOKEN_KEY, val); } catch (e) { showToast('This browser blocks saving the token'); return; }
+      input.value = '';
+      renderTokenState();
+      showToast('Sync token saved in this browser');
+    });
+    document.getElementById('sync-token-remove').addEventListener('click', () => {
+      try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      renderTokenState();
+      showToast('Sync token removed');
+    });
+    document.getElementById('sync-token-create').href =
+      `https://github.com/settings/personal-access-tokens/new?name=IPO+Pulse+Sync&description=Lets+the+IPO+Pulse+Sync+button+run+the+scraper&target_name=${GH_REPO.split('/')[0]}&expires_in=90&actions=write&contents=read`;
+    renderTokenState();
+    document.getElementById('run-scraper-link').href = `https://github.com/${GH_REPO}/actions/workflows/update_ipo_data.yml`;
+    // Pick up new scraper commits while the page stays open.
+    setInterval(() => { if (!document.hidden) fetchLiveJson(false); }, 5 * 60 * 1000);
 
     // Init
     updateThemeBtn();
@@ -1352,10 +1556,7 @@
     document.querySelectorAll('.mob-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
-        const desktopBtn = document.querySelector(`.tab-btn[data-tab="${target}"]`);
-        if (desktopBtn) desktopBtn.click();
-        document.querySelectorAll('.mob-tab-btn').forEach(b => b.classList.remove('mob-tab-active'));
-        btn.classList.add('mob-tab-active');
+        switchTab(target);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });

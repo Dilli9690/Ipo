@@ -7,6 +7,7 @@ This package gives you a **free, automated live IPO tracker** powered by **GitHu
 - `data/ipo_data.json` — Verified seed snapshot (**19 Dec 2026**) with Open/Close/Allotment/Listing dates, lot sizes, issue sizes, GMP, and subscription multiples.
 - `scraper.py` — Python scraper that fetches updated IPO GMP tables and merges them into `data/ipo_data.json` without losing rich metadata.
 - `.github/workflows/update_ipo_data.yml` — Runs `scraper.py` **every 30 minutes (Mon–Fri, 9:30 AM – 6:00 PM IST)** and commits fresh data automatically.
+- `tests/test_scraper.py` — Tests for the merge logic (name matching, date parsing, status roll-forward); the workflow runs them before every scrape.
 - `api.py` — Optional FastAPI server (`/api/ipos`, `/api/refresh`, `/api/health`) if you want to run or host a Python API separately.
 
 ## Deploy in 3 Minutes (₹0 Cost)
@@ -22,6 +23,7 @@ This package gives you a **free, automated live IPO tracker** powered by **GitHu
 ## Run Locally (Optional FastAPI)
 ```bash
 pip install -r requirements.txt
+python -m pytest -q tests   # optional: pip install pytest
 python scraper.py
 uvicorn api:app --reload
 ```
