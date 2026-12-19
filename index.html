@@ -233,11 +233,15 @@
         <h4 class="text-sm font-bold">Live sync (owner)</h4>
         <p id="sync-token-state" class="text-xs text-slate-500 dark:text-slate-400"></p>
         <p class="text-xs text-slate-500 dark:text-slate-400"><a id="sync-token-create" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Create a token ↗</a> · repository access: only this repo · permissions: Actions read &amp; write. Stored only in this browser.</p>
-        <div class="flex gap-2">
+        <div id="sync-token-saved" class="hidden flex items-center gap-2">
+          <span class="flex-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">✓ Token saved in this browser. No need to paste it again until it expires.</span>
+          <button id="sync-token-replace" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Replace</button>
+          <button id="sync-token-remove" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-rose-600">Remove</button>
+        </div>
+        <div id="sync-token-form" class="flex gap-2">
           <label for="sync-token-input" class="sr-only">GitHub token</label>
           <input id="sync-token-input" type="password" autocomplete="off" placeholder="github_pat_…" class="flex-1 min-w-0 text-base sm:text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <button id="sync-token-save" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save</button>
-          <button id="sync-token-remove" class="hidden px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-rose-600">Remove</button>
         </div>
         <p class="text-xs"><a id="run-scraper-link" href="https://github.com/Dilli9690/Ipo/actions/workflows/update_ipo_data.yml" target="_blank" rel="noopener" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Open the scraper on GitHub ↗</a></p>
       </section>
@@ -914,7 +918,8 @@
     function renderTokenState() {
       const has = !!getSyncToken();
       $('sync-token-state').textContent = has ? 'Connected: Sync runs the scraper on GitHub (about 1 minute).' : 'Not connected: Sync loads the latest saved scrape.';
-      $('sync-token-remove').classList.toggle('hidden', !has);
+      $('sync-token-saved').classList.toggle('hidden', !has);
+      $('sync-token-form').classList.toggle('hidden', has);
       $('refresh-live-btn').title = has ? 'Run the scraper now and load fresh data' : 'Load the latest scraped data';
     }
     $('sync-token-save').addEventListener('click', () => {
@@ -923,6 +928,7 @@
       try { localStorage.setItem(TOKEN_KEY, val); } catch (e) { showToast('This browser blocks saving the token'); return; }
       input.value = ''; renderTokenState(); showToast('Sync token saved in this browser');
     });
+    $('sync-token-replace').addEventListener('click', () => { $('sync-token-saved').classList.add('hidden'); $('sync-token-form').classList.remove('hidden'); $('sync-token-input').focus(); });
     $('sync-token-remove').addEventListener('click', () => { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} renderTokenState(); showToast('Sync token removed'); });
     $('sync-token-create').href = `https://github.com/settings/personal-access-tokens/new?name=IPO+Pulse+Sync&description=Lets+the+IPO+Pulse+Sync+button+run+the+scraper&target_name=${GH_REPO.split('/')[0]}&expires_in=90&actions=write&contents=read`;
     $('run-scraper-link').href = `https://github.com/${GH_REPO}/actions/workflows/${WORKFLOW_FILE}`;
