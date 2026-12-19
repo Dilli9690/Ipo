@@ -646,15 +646,17 @@
       sort: 'gmp_pct',
       watchlist: [],
       compare: ['anjali-labtech', 'carlsberg-india'],
-      dark: false
+      dark: true
     };
 
     try {
       const w = localStorage.getItem('ipo_pulse_pro_watchlist');
       if (w) state.watchlist = JSON.parse(w);
       const t = localStorage.getItem('ipo_pulse_pro_theme');
-      if (t === 'dark') { state.dark = true; document.documentElement.classList.add('dark'); }
-    } catch (e) {}
+      state.dark = t !== 'light';
+    } catch (e) { state.dark = true; }
+    // The page opens dark (html class="dark"); keep state and button label in step with it.
+    document.documentElement.classList.toggle('dark', state.dark);
 
     let gmpChartObj = null;
     let subChartObj = null;
@@ -1096,7 +1098,7 @@
             },
             scales: {
               x: { beginAtZero: true, ticks: { color: tickColor, callback: v => `+${v}%` }, grid: { color: gridColor } },
-              y: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } }
+              y: { ticks: { color: tickColor, font: { size: 11 }, callback: function (v) { const l = this.getLabelForValue(v); return l.length > 20 ? l.slice(0, 19) + '…' : l; } }, grid: { display: false } }
             }
           }
         });
