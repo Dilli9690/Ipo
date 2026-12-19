@@ -1,94 +1,124 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IPO Pulse Pro — GMP, Dates &amp; Allotment Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: {
-        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], serif: ['"Libre Caslon Text"', 'Georgia', 'serif'] },
-        colors: {
-          slate: {50:'#f6f7f7',100:'#eef0f0',200:'#dfe3e3',300:'#c5cbcc',400:'#8f9799',500:'#646c6e',600:'#4a5153',700:'#33393b',800:'#1f2729',900:'#151c1e',950:'#0d1416'},
-          blue: {50:'#eef7f7',100:'#d5ecec',200:'#acd8d9',300:'#79bcbe',400:'#5aaeb1',500:'#2a8286',600:'#0b5d63',700:'#094c51',800:'#083d41',900:'#072f33',950:'#041d20'},
-          indigo: {50:'#eef7f7',100:'#d5ecec',200:'#acd8d9',300:'#79bcbe',400:'#5aaeb1',500:'#2a8286',600:'#0b5d63',700:'#094c51',800:'#083d41',900:'#072f33',950:'#041d20'},
-          emerald: {50:'#eef8f1',100:'#d6efdd',200:'#ade0bc',300:'#7bc995',400:'#4cae70',500:'#2a9356',600:'#1b7a44',700:'#166338',800:'#134f2e',900:'#0f3f25',950:'#08241a'}
-        }
-      } }
-    };
+    tailwind.config = { darkMode: 'class' };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    /* Bulletin theme: white paper, ink text, one deep teal accent; green/red only for gains and losses. */
-    :root { color-scheme: light; --paper: #ffffff; --ink: #14161a; --rule: #dfe3e3; --accent: #0b5d63; --accent-soft: #d5ecec; }
-    .dark { color-scheme: dark; --paper: #0d1416; --ink: #eef0f0; --rule: #1f2729; --accent: #5aaeb1; --accent-soft: #083d41; }
+    :root { color-scheme: light dark; }
     body {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-feature-settings: "tnum", "cv11";
-      background: var(--paper);
-      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
       -webkit-tap-highlight-color: transparent;
     }
-    h1, h2, h3, .serif-figure { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; letter-spacing: -0.01em; }
-    :root .uppercase { text-transform: none; }
-    :root .tracking-wide, :root .tracking-wider { letter-spacing: 0; }
-    :root .shadow-sm, :root .shadow-lg, :root .shadow-2xl { box-shadow: none; }
-    :root .rounded-2xl { border-radius: 10px; }
-    :root .rounded-xl { border-radius: 8px; }
-
-    /* Masthead */
-    header.masthead { border: 0; border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); background: transparent; border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
-    header.masthead h1 { font-size: clamp(26px, 4.4vw, 40px); line-height: 1.05; }
-    header.masthead .brand-mark { display: none; }
-
-    .glass-card { background: var(--paper); border: 1px solid var(--rule); }
-    .kpi-grid .glass-card { border: 0; border-top: 2px solid var(--ink); border-radius: 0 !important; padding-left: 0; padding-right: 0; }
-    .kpi-grid p[id^="kpi-"]:not([id$="-sub"]):not(#kpi-top-name) { font-family: 'Libre Caslon Text', Georgia, serif; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 700; }
-
-    .tab-btn { border-radius: 0 !important; border-bottom: 2px solid transparent; }
-    .tab-active { color: var(--ink) !important; border-bottom-color: var(--accent); background: transparent; }
-    .pill-active, .status-pill-active { background: var(--accent); color: #fff !important; border-color: transparent !important; }
-    .dark .pill-active, .dark .status-pill-active { color: #0d1416 !important; }
-    .seg-active { background: var(--ink); color: var(--paper) !important; }
-
+    .dark body {
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.12), transparent 60%),
+        radial-gradient(700px 380px at 90% -5%, rgba(99, 102, 241, 0.12), transparent 55%),
+        #090b10;
+    }
+    body:not(.dark-override) {}
+    html:not(.dark) body {
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
+        radial-gradient(700px 380px at 90% -5%, rgba(79, 70, 229, 0.07), transparent 55%),
+        #f4f6fa;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .dark .glass-card {
+      background: rgba(17, 21, 30, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(12px);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .pill-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .dark .pill-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: transparent;
+    }
     .star-btn { transition: transform 0.14s ease; }
-    .star-btn:hover { transform: scale(1.15); }
-    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--accent); animation: pulse-dot 2s infinite; display: inline-block; }
-
-    .mobile-bottom-nav { background: var(--paper); border-top: 2px solid var(--ink); }
-    .mob-tab-active { color: var(--accent) !important; }
-    .mob-tab-active .mob-icon-bg { background: var(--accent-soft); }
+    .star-btn:hover { transform: scale(1.18); }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 9999px;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+      animation: pulse-dot 2s infinite;
+      display: inline-block;
+    }
+    .mobile-bottom-nav {
+      background: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(16px);
+    }
+    .dark .mobile-bottom-nav {
+      background: rgba(11, 14, 20, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+    .mob-tab-active { color: #10b981 !important; }
+    .mob-tab-active .mob-icon-bg { background: rgba(16, 185, 129, 0.14); }
     .safe-pb { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem); }
-
     ::-webkit-scrollbar { height: 5px; width: 5px; }
-    ::-webkit-scrollbar-thumb { background: #c5cbcc; border-radius: 9999px; }
-    .dark ::-webkit-scrollbar-thumb { background: #33393b; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    html:not(.dark) ::-webkit-scrollbar-thumb { background: #cbd5e1; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .s1 { background: #257de0; } .s2 { background: #f47230; } .s3 { background: #00b894; }
-    .dark .s1 { background: #338ced; } .dark .s2 { background: #e76624; } .dark .s3 { background: #00a888; }
-    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } * { transition: none !important; } }
+    .seg-active {
+      background: #0f172a;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    }
+    .dark .seg-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+    .status-pill-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+    }
   </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200 safe-pb md:pb-8">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
     <!-- Compact Fintech Header -->
-    <header class="masthead glass-card pt-4 pb-3 sm:pt-5">
+    <header class="glass-card rounded-2xl px-3.5 py-3 sm:px-5 sm:py-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0 brand-mark">IP</div>
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center font-extrabold text-sm shadow-lg shadow-emerald-500/25 shrink-0">IP</div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate">IPO Pulse <span class="text-blue-600 dark:text-blue-400">Pro</span></h1>
-              <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 rounded-full">
+              <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate">IPO Pulse <span class="text-emerald-500">Pro</span></h1>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 px-2.5 py-0.5 rounded-full">
                 <span class="live-dot"></span><span id="snapshot-badge-desktop">19 Dec 2026</span>
               </span>
             </div>
@@ -100,10 +130,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="refresh-live-btn" class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-all" title="Load the newest data the scraper has saved">↻ Sync</button>
+          <button id="refresh-live-btn" class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white transition-all shadow-sm shadow-emerald-500/20" title="Load the newest data the scraper has saved">↻ Sync</button>
           <button id="open-import-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Import JSON">JSON</button>
           <button id="export-csv-btn" class="hidden sm:inline-flex text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">CSV</button>
-          <button id="theme-toggle-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Toggle Theme">Dark</button>
+          <button id="theme-toggle-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Toggle Theme">☀️</button>
         </div>
       </div>
 
@@ -129,7 +159,7 @@
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="mt-5 space-y-5">
       <!-- KPI Cards -->
-      <div class="kpi-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-3">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
         <div class="glass-card rounded-2xl p-3.5 sm:p-4">
           <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Open Now</p>
           <p id="kpi-open" class="text-2xl font-extrabold mt-1">8</p>
@@ -163,9 +193,9 @@
         <div class="flex items-center gap-2">
           <div class="relative flex-1 min-w-0">
             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
-            <input id="search-input" type="text" placeholder="Search IPO..." class="w-full text-xs sm:text-sm pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" />
+            <input id="search-input" type="text" placeholder="Search IPO..." class="w-full text-xs sm:text-sm pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all" />
           </div>
-          <select id="sort-select" aria-label="Sort IPOs" class="w-[132px] sm:w-[175px] shrink-0 text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all">
+          <select id="sort-select" aria-label="Sort IPOs" class="w-[132px] sm:w-[175px] shrink-0 text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all">
             <option value="gmp_pct">GMP % ↓</option>
             <option value="gmp_rs">GMP ₹ ↓</option>
             <option value="open_date">Open Date</option>
@@ -272,14 +302,14 @@
             <div class="mt-4 space-y-1.5 text-[11px]">
               <div class="flex justify-between"><span>QIB (0.01×)</span><span>NII (6.69×)</span><span>Retail (2.95×)</span></div>
               <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
-                <div class="s1 h-full" style="width: 1%"></div>
-                <div class="s2 h-full" style="width: 68%"></div>
-                <div class="s3 h-full" style="width: 31%"></div>
+                <div class="bg-indigo-500 h-full" style="width: 1%"></div>
+                <div class="bg-amber-500 h-full" style="width: 68%"></div>
+                <div class="bg-emerald-500 h-full" style="width: 31%"></div>
               </div>
             </div>
             <p class="mt-3 text-xs text-slate-600 dark:text-slate-300"><b>Risk:</b> Short operating history (inc. 2021) and volatile GMP (₹0–₹303 since Dec 9). Expect final-day QIB rush on Tue 22 Dec.</p>
           </div>
-          <button data-sim-id="anjali-labtech" class="pick-sim-btn mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 rounded-xl transition-colors">Simulate Profit &amp; Odds →</button>
+          <button data-sim-id="anjali-labtech" class="pick-sim-btn mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl transition-colors">Simulate Profit &amp; Odds →</button>
         </article>
 
         <!-- Pick 2 -->
@@ -308,9 +338,9 @@
             <div class="mt-4 space-y-1.5 text-[11px]">
               <div class="flex justify-between"><span>QIB (0.28×)</span><span>NII (5.44×)</span><span>Retail (2.15×)</span></div>
               <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
-                <div class="s1 h-full" style="width: 4%"></div>
-                <div class="s2 h-full" style="width: 69%"></div>
-                <div class="s3 h-full" style="width: 27%"></div>
+                <div class="bg-indigo-500 h-full" style="width: 4%"></div>
+                <div class="bg-amber-500 h-full" style="width: 69%"></div>
+                <div class="bg-emerald-500 h-full" style="width: 27%"></div>
               </div>
             </div>
             <p class="mt-3 text-xs text-slate-600 dark:text-slate-300"><b>Risk:</b> 100% OFS issue. Large size improves retail allotment odds vs smaller IPOs—watch Monday's final-day QIB demand.</p>
@@ -556,7 +586,7 @@
         <div class="flex gap-2">
           <label for="sync-token-input" class="sr-only">GitHub token</label>
           <input id="sync-token-input" type="password" autocomplete="off" placeholder="github_pat_…" class="flex-1 min-w-0 text-base sm:text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <button id="sync-token-save" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save</button>
+          <button id="sync-token-save" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save</button>
           <button id="sync-token-remove" class="hidden px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-rose-600">Remove</button>
         </div>
       </div>
@@ -623,11 +653,8 @@
       const w = localStorage.getItem('ipo_pulse_pro_watchlist');
       if (w) state.watchlist = JSON.parse(w);
       const t = localStorage.getItem('ipo_pulse_pro_theme');
-      if (t === 'dark' || t === 'light') state.dark = t === 'dark';
-      else if (document.documentElement.dataset.theme) state.dark = document.documentElement.dataset.theme === 'dark';
-      else state.dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      if (t === 'dark') { state.dark = true; document.documentElement.classList.add('dark'); }
     } catch (e) {}
-    document.documentElement.classList.toggle('dark', state.dark);
 
     let gmpChartObj = null;
     let subChartObj = null;
@@ -667,7 +694,7 @@
         return { label: 'Lot odds: TBA', cls: 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10', sub: 'Retail sub pending' };
       }
       if (item.retailSub <= 1) {
-        return { label: '~100% chance (1 in 1)', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30', sub: `Retail ${item.retailSub.toFixed(2)}× (undersubscribed)` };
+        return { label: '🎯 ~100% chance (1 in 1)', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30', sub: `Retail ${item.retailSub.toFixed(2)}× (undersubscribed)` };
       }
       const pct = Math.min(100, 100 / item.retailSub);
       const oneIn = Math.max(1, Math.round(item.retailSub));
@@ -676,7 +703,7 @@
         : pct >= 25
           ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
           : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
-      return { label: `${pct.toFixed(0)}% chance (~1 in ${oneIn})`, cls, sub: `Retail ${item.retailSub.toFixed(2)}×` };
+      return { label: `🎯 ${pct.toFixed(0)}% chance (~1 in ${oneIn})`, cls, sub: `Retail ${item.retailSub.toFixed(2)}×` };
     }
 
     function statusChip(item) {
@@ -926,7 +953,7 @@
       if (item.qibSub !== null || item.niiSub !== null || item.retailSub !== null) {
         const maxVal = Math.max(1, item.qibSub || 0, item.niiSub || 0, item.retailSub || 0);
         bars.innerHTML = `<div class="text-[11px] font-bold text-slate-500 uppercase">Category Subscription</div>` +
-          [['QIB', item.qibSub, 's1'], ['NII (HNI)', item.niiSub, 's2'], ['Retail', item.retailSub, 's3']].map(([label, val, color]) => `
+          [['QIB', item.qibSub, 'bg-indigo-500'], ['NII (HNI)', item.niiSub, 'bg-amber-500'], ['Retail', item.retailSub, 'bg-emerald-500']].map(([label, val, color]) => `
             <div>
               <div class="flex justify-between text-[11px] mb-0.5"><span>${label}</span><b>${val !== null ? val.toFixed(2) + '×' : '—'}</b></div>
               <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -999,20 +1026,6 @@
       `;
     }
 
-    // Chart palette. Categorical slots validated for CVD + contrast in both modes (dataviz validator).
-    function chartTheme() {
-      const d = state.dark;
-      return {
-        tick: d ? '#8f9799' : '#4a5153',
-        grid: d ? '#1f2729' : '#eef0f0',
-        accent: d ? '#5aaeb1' : '#0b5d63',
-        s1: d ? '#338ced' : '#257de0',
-        s2: d ? '#e76624' : '#f47230',
-        s3: d ? '#00a888' : '#00b894'
-      };
-    }
-    if (typeof Chart !== 'undefined') { Chart.defaults.font.family = 'Inter, system-ui, sans-serif'; }
-
     function renderAccuracy() {
       document.getElementById('accuracy-table-body').innerHTML = ACCURACY_DATA.map(r => {
         const diff = r.actualGain - r.finalGmp;
@@ -1030,17 +1043,16 @@
 
       const ctx = document.getElementById('accuracyChart');
       if (!ctx || typeof Chart === 'undefined') return;
-      const ct = chartTheme();
-      const tickColor = ct.tick;
-      const gridColor = ct.grid;
+      const tickColor = state.dark ? '#94a3b8' : '#475569';
+      const gridColor = state.dark ? '#1e293b' : '#f1f5f9';
       if (accChartObj) accChartObj.destroy();
       accChartObj = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: ACCURACY_DATA.map(r => r.name),
           datasets: [
-            { label: 'Final GMP %', data: ACCURACY_DATA.map(r => r.finalGmp), backgroundColor: ct.s1, borderRadius: 4, barPercentage: 0.85 },
-            { label: 'Actual Listing Gain %', data: ACCURACY_DATA.map(r => r.actualGain), backgroundColor: ct.s2, borderRadius: 4, barPercentage: 0.85 }
+            { label: 'Final GMP %', data: ACCURACY_DATA.map(r => r.finalGmp), backgroundColor: '#60a5fa', borderRadius: 5 },
+            { label: 'Actual Listing Gain %', data: ACCURACY_DATA.map(r => r.actualGain), backgroundColor: ACCURACY_DATA.map(r => r.actualGain >= 0 ? '#16a34a' : '#ef4444'), borderRadius: 5 }
           ]
         },
         options: {
@@ -1056,9 +1068,8 @@
     }
 
     function renderCharts() {
-      const ct = chartTheme();
-      const tickColor = ct.tick;
-      const gridColor = ct.grid;
+      const tickColor = state.dark ? '#94a3b8' : '#475569';
+      const gridColor = state.dark ? '#1e293b' : '#f1f5f9';
 
       const ctxGmp = document.getElementById('gmpChart');
       if (ctxGmp && typeof Chart !== 'undefined') {
@@ -1071,8 +1082,8 @@
             datasets: [{
               label: 'GMP %',
               data: items.map(i => i.gmpPct),
-              backgroundColor: ct.accent,
-              borderRadius: 4
+              backgroundColor: items.map(i => i.gmpPct >= 20 ? '#16a34a' : i.gmpPct >= 5 ? '#2563eb' : '#64748b'),
+              borderRadius: 6
             }]
           },
           options: {
@@ -1085,7 +1096,7 @@
             },
             scales: {
               x: { beginAtZero: true, ticks: { color: tickColor, callback: v => `+${v}%` }, grid: { color: gridColor } },
-              y: { ticks: { color: tickColor, font: { size: 11 }, callback: function (v) { const l = this.getLabelForValue(v); return l.length > 20 ? l.slice(0, 19) + '…' : l; } }, grid: { display: false } }
+              y: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } }
             }
           }
         });
@@ -1100,9 +1111,9 @@
           data: {
             labels: subItems.map(i => i.name),
             datasets: [
-              { label: 'QIB', data: subItems.map(i => i.qibSub ?? 0), backgroundColor: ct.s1, borderRadius: 4, barPercentage: 0.85 },
-              { label: 'NII', data: subItems.map(i => i.niiSub ?? 0), backgroundColor: ct.s2, borderRadius: 4, barPercentage: 0.85 },
-              { label: 'Retail', data: subItems.map(i => i.retailSub ?? 0), backgroundColor: ct.s3, borderRadius: 4, barPercentage: 0.85 }
+              { label: 'QIB', data: subItems.map(i => i.qibSub ?? 0), backgroundColor: '#6366f1', borderRadius: 4 },
+              { label: 'NII', data: subItems.map(i => i.niiSub ?? 0), backgroundColor: '#f59e0b', borderRadius: 4 },
+              { label: 'Retail', data: subItems.map(i => i.retailSub ?? 0), backgroundColor: '#10b981', borderRadius: 4 }
             ]
           },
           options: {
@@ -1240,7 +1251,7 @@
     }
 
     function updateThemeBtn() {
-      document.getElementById('theme-toggle-btn').textContent = state.dark ? 'Light' : 'Dark';
+      document.getElementById('theme-toggle-btn').textContent = state.dark ? '☀️ Light' : '🌙 Dark';
     }
 
     // Event Bindings
