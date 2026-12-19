@@ -156,6 +156,8 @@
       </span>
     </div>
 
+    <p id="sync-result" class="hidden" role="status" aria-live="polite"></p>
+
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="mt-5 space-y-5">
       <!-- KPI Cards -->
@@ -1371,9 +1373,11 @@
       const repo = location.pathname.split('/').filter(Boolean)[0];
       return m && repo ? `${m[1]}/${repo}` : 'Dilli9690/Ipo';
     })();
-    const DATA_URLS = [
-      ...(location.hostname.endsWith('github.io') ? [`https://raw.githubusercontent.com/${GH_REPO}/main/data/ipo_data.json`] : []),
-      './data/ipo_data.json'
+    // The API serves the newest commit at once; raw.githubusercontent and Pages can lag by minutes.
+    const DATA_SOURCES = [
+      { url: `https://api.github.com/repos/${GH_REPO}/contents/data/ipo_data.json?ref=main`, headers: { Accept: 'application/vnd.github.raw+json' } },
+      { url: `https://raw.githubusercontent.com/${GH_REPO}/main/data/ipo_data.json` },
+      { url: './data/ipo_data.json' }
     ];
     let lastDataStamp = null;
     let lastCheckedStamp = null;
@@ -1437,6 +1441,33 @@
       return res.json();
     }
 
+    // What changed between the data on screen and a new payload, in words.
+    function describeChanges(oldRows, newRows) {
+      const old = new Map(oldRows.map(i => [i.id, i]));
+      let gmp = 0, added = 0, status = 0, sub = 0;
+      for (const n of newRows) {
+        const o = old.get(n.id);
+        if (!o) { added++; continue; }
+        if ((o.gmp ?? null) !== (n.gmp ?? null)) gmp++;
+        if (o.status !== n.status) status++;
+        if ((o.totalSub ?? null) !== (n.totalSub ?? null)) sub++;
+      }
+      const parts = [];
+      if (gmp) parts.push(`${gmp} GMP change${gmp > 1 ? 's' : ''}`);
+      if (added) parts.push(`${added} new IPO${added > 1 ? 's' : ''}`);
+      if (status) parts.push(`${status} status change${status > 1 ? 's' : ''}`);
+      if (sub) parts.push(`${sub} subscription update${sub > 1 ? 's' : ''}`);
+      return parts.length ? parts.join(' · ') : 'no GMP changes (grey market is quiet)';
+    }
+
+    function showSyncResult(text, ok = true) {
+      const el = document.getElementById('sync-result');
+      el.textContent = text;
+      el.className = `mt-2 rounded-xl border px-3 py-2 text-xs font-semibold ${ok
+        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+        : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'}`;
+    }
+
     function applyPayload(payload) {
       const rows = Array.isArray(payload) ? payload : payload.ipos;
       if (!Array.isArray(rows) || !rows.length) throw new Error('Empty feed');
@@ -1467,12 +1498,12 @@
         await runScraperWorkflow(step => { btn.textContent = '↻ ' + step + '…'; });
         btn.textContent = '↻ Loading…';
         const payload = await loadPayloadFromApi();
-        const count = applyPayload(payload);
-        showToast(payload.sync_status
-          ? 'Sources blocked the scraper · kept data from ' + (payload.updated_at || 'last run')
-          : 'Scraped fresh · ' + count + ' IPOs at ' + payload.updated_at);
+        const before = ipoData;
+        applyPayload(payload);
+        if (payload.sync_status) showSyncResult('Scraper ran, but the GMP sites blocked it · kept data from ' + (payload.updated_at || 'last run'), false);
+        else showSyncResult('Scraped just now (' + payload.updated_at + ') · ' + describeChanges(before, payload.ipos || []));
       } catch (e) {
-        showToast(e.message || 'Sync failed');
+        showSyncResult('Sync failed: ' + (e.message || 'unknown error') + (location.hostname.endsWith('claude.ai') || location.hostname.endsWith('claudeusercontent.com') ? ' · live sync only works on the GitHub Pages site' : ''), false);
       } finally {
         btn.disabled = false;
         btn.textContent = '↻ Sync';
@@ -1481,9 +1512,10 @@
 
     async function loadPayload() {
       let lastErr;
-      for (const url of DATA_URLS) {
+      for (const src of DATA_SOURCES) {
         try {
-          const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+          const sep = src.url.includes('?') ? '&' : '?';
+          const res = await fetch(src.url + sep + 't=' + Date.now(), { cache: 'no-store', headers: src.headers || {} });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return await res.json();
         } catch (e) { lastErr = e; }
@@ -1497,14 +1529,16 @@
       try {
         const payload = await loadPayload();
         const prevStamp = lastDataStamp;
-        const count = applyPayload(payload);
+        const before = ipoData;
+        applyPayload(payload);
         if (manual) {
-          showToast(payload.updated_at && payload.updated_at === prevStamp
-            ? 'Already latest · scraped ' + payload.updated_at
-            : 'Loaded ' + count + ' IPOs · scraped ' + (payload.updated_at || 'unknown time'));
+          const tip = ' · to scrape fresh data on demand, save your GitHub token under JSON';
+          showSyncResult(payload.updated_at && payload.updated_at === prevStamp
+            ? 'Already showing the latest scrape (' + payload.updated_at + ')' + tip
+            : 'Loaded scrape from ' + (payload.updated_at || 'unknown time') + ' · ' + describeChanges(before, payload.ipos || []) + tip);
         }
       } catch (e) {
-        if (manual) showToast('Could not load data feed · showing built-in snapshot');
+        if (manual) showSyncResult('Could not reach the data feed · showing the built-in snapshot', false);
       } finally {
         if (manual) { btn.disabled = false; btn.textContent = '↻ Sync'; }
       }
