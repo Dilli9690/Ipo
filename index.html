@@ -1,83 +1,79 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IPO Pulse Pro — GMP, Dates &amp; Allotment Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: { extend: {
-        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
+        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], serif: ['"Libre Caslon Text"', 'Georgia', 'serif'] },
         colors: {
-          slate: {50:'#eef2f5',100:'#d7dde3',200:'#b4bec7',300:'#8d99a5',400:'#6b7782',500:'#525d67',600:'#3a434c',700:'#262e35',800:'#1a2027',900:'#0d1114',950:'#07090b'},
-          blue: {50:'#e6fbff',100:'#c2f3fb',200:'#8ae6f5',300:'#4fd4ec',400:'#22c3e0',500:'#0ea5c4',600:'#0b84a0',700:'#0c6982',800:'#0f5469',900:'#11465a',950:'#062b38'},
-          indigo: {50:'#e6fbff',100:'#c2f3fb',200:'#8ae6f5',300:'#4fd4ec',400:'#22c3e0',500:'#0ea5c4',600:'#0b84a0',700:'#0c6982',800:'#0f5469',900:'#11465a',950:'#062b38'},
-          emerald: {50:'#e9fff0',100:'#c8ffd9',200:'#93f7b1',300:'#5beb88',400:'#2fd968',500:'#16c454',600:'#0e9f43',700:'#0f7d38',800:'#116231',900:'#10512b',950:'#032e15'},
-          rose: {50:'#fff0f0',100:'#ffdcdc',200:'#ffbdbd',300:'#ff8f8f',400:'#ff5f5f',500:'#f73b3b',600:'#e01f1f',700:'#bc1717',800:'#9b1818',900:'#801b1b',950:'#460808'}
+          slate: {50:'#f6f7f7',100:'#eef0f0',200:'#dfe3e3',300:'#c5cbcc',400:'#8f9799',500:'#646c6e',600:'#4a5153',700:'#33393b',800:'#1f2729',900:'#151c1e',950:'#0d1416'},
+          blue: {50:'#eef7f7',100:'#d5ecec',200:'#acd8d9',300:'#79bcbe',400:'#5aaeb1',500:'#2a8286',600:'#0b5d63',700:'#094c51',800:'#083d41',900:'#072f33',950:'#041d20'},
+          indigo: {50:'#eef7f7',100:'#d5ecec',200:'#acd8d9',300:'#79bcbe',400:'#5aaeb1',500:'#2a8286',600:'#0b5d63',700:'#094c51',800:'#083d41',900:'#072f33',950:'#041d20'},
+          emerald: {50:'#eef8f1',100:'#d6efdd',200:'#ade0bc',300:'#7bc995',400:'#4cae70',500:'#2a9356',600:'#1b7a44',700:'#166338',800:'#134f2e',900:'#0f3f25',950:'#08241a'}
         }
       } }
     };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    /* Terminal theme: near-black screen, dense rows, mono figures, green/red for gains/losses, cyan for controls. */
-    :root { color-scheme: dark; --bg: #07090b; --panel: #0d1114; --rule: #1a2027; --ink: #d7dde3; --muted: #6b7782; --accent: #22c3e0; --up: #2fd968; --down: #ff5f5f; }
-    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
-    .mono, .kpi-grid p[id^="kpi-"], #ipo-table-body td:nth-child(n+3), #ipo-cards-body .grid, #compare-content td,
-    #accuracy-table-body td, #view-simulator p[id^="out-"], #view-simulator p[id^="scen-"], #snapshot-badge, #snapshot-badge-desktop {
-      font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums;
+    /* Bulletin theme: white paper, ink text, one deep teal accent; green/red only for gains and losses. */
+    :root { color-scheme: light; --paper: #ffffff; --ink: #14161a; --rule: #dfe3e3; --accent: #0b5d63; --accent-soft: #d5ecec; }
+    .dark { color-scheme: dark; --paper: #0d1416; --ink: #eef0f0; --rule: #1f2729; --accent: #5aaeb1; --accent-soft: #083d41; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-feature-settings: "tnum", "cv11";
+      background: var(--paper);
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
     }
-    :root .rounded-2xl, :root .rounded-xl { border-radius: 4px; }
-    :root .rounded-lg { border-radius: 3px; }
+    h1, h2, h3, .serif-figure { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; letter-spacing: -0.01em; }
+    :root .uppercase { text-transform: none; }
+    :root .tracking-wide, :root .tracking-wider { letter-spacing: 0; }
     :root .shadow-sm, :root .shadow-lg, :root .shadow-2xl { box-shadow: none; }
-    :root .bg-white, :root .dark\:bg-slate-900 { background: var(--panel); }
+    :root .rounded-2xl { border-radius: 10px; }
+    :root .rounded-xl { border-radius: 8px; }
 
-    /* Top bar */
-    header.masthead { background: var(--panel); border: 1px solid var(--rule); border-top: 2px solid var(--accent); border-radius: 4px !important; }
-    header.masthead h1 { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: clamp(17px, 2.4vw, 22px); letter-spacing: 0.04em; text-transform: uppercase; }
+    /* Masthead */
+    header.masthead { border: 0; border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); background: transparent; border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+    header.masthead h1 { font-size: clamp(26px, 4.4vw, 40px); line-height: 1.05; }
     header.masthead .brand-mark { display: none; }
 
-    .glass-card { background: var(--panel); border: 1px solid var(--rule); }
-    /* KPI ticker strip */
-    .kpi-grid { gap: 0 !important; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); }
-    .kpi-grid .glass-card { border: 0; border-right: 1px solid var(--rule); border-radius: 0 !important; background: transparent; padding: 10px 14px; }
-    .kpi-grid .glass-card:last-child { border-right: 0; }
-    .kpi-grid p[id^="kpi-"]:not([id$="-sub"]):not(#kpi-top-name) { font-size: clamp(22px, 3vw, 28px); line-height: 1.15; font-weight: 700; }
-    .kpi-grid p:first-child { font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+    .glass-card { background: var(--paper); border: 1px solid var(--rule); }
+    .kpi-grid .glass-card { border: 0; border-top: 2px solid var(--ink); border-radius: 0 !important; padding-left: 0; padding-right: 0; }
+    .kpi-grid p[id^="kpi-"]:not([id$="-sub"]):not(#kpi-top-name) { font-family: 'Libre Caslon Text', Georgia, serif; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 700; }
 
-    /* Dense table */
-    #ipo-table-body td { padding-top: 7px; padding-bottom: 7px; }
-    #ipo-table-body tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
-    #ipo-table-body tr:hover { background: rgba(34, 195, 224, 0.06) !important; }
-    thead tr { background: #0a0d10 !important; }
-
-    .tab-btn { border-radius: 0 !important; border-bottom: 2px solid transparent; font-family: 'JetBrains Mono', ui-monospace, monospace; text-transform: uppercase; font-size: 12px !important; letter-spacing: 0.05em; }
-    .tab-active { color: var(--accent) !important; border-bottom-color: var(--accent); background: transparent; }
-    .pill-active, .status-pill-active { background: var(--accent); color: #031418 !important; border-color: transparent !important; }
-    .seg-active { background: #262e35; color: #eef2f5 !important; }
+    .tab-btn { border-radius: 0 !important; border-bottom: 2px solid transparent; }
+    .tab-active { color: var(--ink) !important; border-bottom-color: var(--accent); background: transparent; }
+    .pill-active, .status-pill-active { background: var(--accent); color: #fff !important; border-color: transparent !important; }
+    .dark .pill-active, .dark .status-pill-active { color: #0d1416 !important; }
+    .seg-active { background: var(--ink); color: var(--paper) !important; }
 
     .star-btn { transition: transform 0.14s ease; }
     .star-btn:hover { transform: scale(1.15); }
-    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-    .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--up); box-shadow: 0 0 6px var(--up); animation: pulse-dot 1.6s infinite; display: inline-block; }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--accent); animation: pulse-dot 2s infinite; display: inline-block; }
 
-    .mobile-bottom-nav { background: var(--panel); border-top: 1px solid var(--rule); }
-    .mobile-bottom-nav .mob-tab-btn { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .mobile-bottom-nav { background: var(--paper); border-top: 2px solid var(--ink); }
     .mob-tab-active { color: var(--accent) !important; }
-    .mob-tab-active .mob-icon-bg { background: rgba(34, 195, 224, 0.12); }
+    .mob-tab-active .mob-icon-bg { background: var(--accent-soft); }
     .safe-pb { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem); }
 
     ::-webkit-scrollbar { height: 5px; width: 5px; }
-    ::-webkit-scrollbar-thumb { background: #262e35; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #c5cbcc; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #33393b; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .s1 { background: #338ced; } .s2 { background: #e76624; } .s3 { background: #00a888; }
+    .s1 { background: #257de0; } .s2 { background: #f47230; } .s3 { background: #00b894; }
+    .dark .s1 { background: #338ced; } .dark .s2 { background: #e76624; } .dark .s3 { background: #00a888; }
     @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } * { transition: none !important; } }
   </style>
 </head>
@@ -107,7 +103,7 @@
           <button id="refresh-live-btn" class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white transition-all" title="Load the newest data the scraper has saved">↻ Sync</button>
           <button id="open-import-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Import JSON">JSON</button>
           <button id="export-csv-btn" class="hidden sm:inline-flex text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">CSV</button>
-          <button id="theme-toggle-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Toggle Theme" hidden>Dark</button>
+          <button id="theme-toggle-btn" class="text-[11px] sm:text-xs font-medium px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors" title="Toggle Theme">Dark</button>
         </div>
       </div>
 
@@ -627,10 +623,11 @@
       const w = localStorage.getItem('ipo_pulse_pro_watchlist');
       if (w) state.watchlist = JSON.parse(w);
       const t = localStorage.getItem('ipo_pulse_pro_theme');
+      if (t === 'dark' || t === 'light') state.dark = t === 'dark';
+      else if (document.documentElement.dataset.theme) state.dark = document.documentElement.dataset.theme === 'dark';
+      else state.dark = matchMedia('(prefers-color-scheme: dark)').matches;
     } catch (e) {}
-    // Terminal theme is dark only.
-    state.dark = true;
-    document.documentElement.classList.add('dark');
+    document.documentElement.classList.toggle('dark', state.dark);
 
     let gmpChartObj = null;
     let subChartObj = null;
@@ -1004,9 +1001,17 @@
 
     // Chart palette. Categorical slots validated for CVD + contrast in both modes (dataviz validator).
     function chartTheme() {
-      return { tick: '#8d99a5', grid: '#1a2027', accent: '#2fd968', s1: '#338ced', s2: '#e76624', s3: '#00a888' };
+      const d = state.dark;
+      return {
+        tick: d ? '#8f9799' : '#4a5153',
+        grid: d ? '#1f2729' : '#eef0f0',
+        accent: d ? '#5aaeb1' : '#0b5d63',
+        s1: d ? '#338ced' : '#257de0',
+        s2: d ? '#e76624' : '#f47230',
+        s3: d ? '#00a888' : '#00b894'
+      };
     }
-    if (typeof Chart !== 'undefined') { Chart.defaults.font.family = '"JetBrains Mono", ui-monospace, monospace'; Chart.defaults.font.size = 11; }
+    if (typeof Chart !== 'undefined') { Chart.defaults.font.family = 'Inter, system-ui, sans-serif'; }
 
     function renderAccuracy() {
       document.getElementById('accuracy-table-body').innerHTML = ACCURACY_DATA.map(r => {
@@ -1546,8 +1551,6 @@
     });
 
     fetchLiveJson(false);
-    // Charts measure label widths when drawn: redraw once the mono web font has loaded.
-    document.fonts?.ready.then(() => { if (state.tab === 'dashboard') renderCharts(); if (state.tab === 'accuracy') renderAccuracy(); });
   </script>
 </body>
 </html>
