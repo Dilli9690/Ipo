@@ -20,6 +20,7 @@ const COOLDOWN_MS = 5 * 60 * 1000;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  const wantJson = p.format === 'json' || p.action === 'status';
   let out;
   try {
     if (p.action === 'sync') out = startSync_();
@@ -28,7 +29,37 @@ function doGet(e) {
   } catch (err) {
     out = { error: String((err && err.message) || err) };
   }
+  if (p.action === 'sync' && !wantJson) return syncHtml_(out);
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function escapeHtml_(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function syncHtml_(out) {
+  const isErr = Boolean(out && out.error);
+  const title = isErr ? 'Sync failed' : out.joined ? 'Sync already running' : 'Sync started';
+  const detail = isErr
+    ? out.error
+    : out.joined
+      ? 'A scrape began within the last 5 minutes. Your dashboard is watching it — you can close this window.'
+      : 'The scraper has been triggered on GitHub. Your dashboard will update automatically — you can close this window.';
+  const accent = isErr ? '#f43f5e' : '#10b981';
+  const icon = isErr ? '✕' : '✓';
+  const autoClose = isErr ? '' : '<script>setTimeout(function(){try{window.close();}catch(e){}},1500);</script>';
+  const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>' + escapeHtml_(title) + '</title>'
+    + '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;'
+    + 'background:#0b1120;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box}'
+    + '.card{max-width:340px;width:100%;text-align:center;border:1px solid rgba(148,163,184,.18);'
+    + 'background:rgba(15,23,42,.92);border-radius:18px;padding:24px 20px}'
+    + '.badge{width:44px;height:44px;border-radius:999px;margin:0 auto 12px;display:grid;place-items:center;'
+    + 'font-size:22px;font-weight:700;color:' + accent + ';background:' + (isErr ? 'rgba(244,63,94,.14)' : 'rgba(16,185,129,.14)') + '}'
+    + 'h1{margin:0 0 8px;font-size:18px;font-weight:700}p{margin:0;font-size:13px;line-height:1.45;color:#94a3b8}</style></head>'
+    + '<body><div class="card"><div class="badge">' + icon + '</div><h1>' + escapeHtml_(title) + '</h1>'
+    + '<p>' + escapeHtml_(detail) + '</p></div>' + autoClose + '</body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle('IPO Pulse Sync');
 }
 
 // Start a scrape, or join the latest one if it is still running or began under 5 minutes ago.

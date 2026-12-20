@@ -956,7 +956,7 @@
           } catch (e) {}
           // Joined a run that had already finished: the data cannot change, so stop waiting.
           if (secs >= 150 && age !== null && age < 7) { payload = null; break; }
-          if (i % 6 === 0) {
+          if (i === 2 || i % 6 === 0) {
             try {
               const run = pick(await latestRuns(), secs);
               if (run) closeWin();
