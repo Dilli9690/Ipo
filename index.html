@@ -368,7 +368,10 @@
     function oddsInfo(i) {
       if (i.status !== 'OPEN') return null;
       const r = num(i.retailSub);
-      if (r === null) return { text: 'Retail odds: TBA', cls: 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10' };
+      if (r === null) {
+        const tot = num(i.totalSub);
+        return { text: tot !== null ? `Total ${fmtX(tot)} · retail odds TBA` : 'Retail odds: TBA', cls: 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10' };
+      }
       if (r <= 1) return { text: `Retail ${r.toFixed(2)}× · near-certain allotment`, cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' };
       const pct = 100 / r;
       const cls = pct >= 50 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'

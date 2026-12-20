@@ -287,6 +287,96 @@ def finalize(items: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
     return out
 
 
+def scrape_subscription_rows(url: str, source_name: str) -> list[dict[str, Any]]:
+    """Parse live QIB / NII (or bNII+sNII) / Retail / Total subscription tables."""
+    print(f"INFO: Fetching {source_name} subscriptions ({url})...")
+    resp = requests.get(url, headers=HEADERS, timeout=25)
+    print(f"INFO: {source_name} subscriptions HTTP {resp.status_code} ({len(resp.text)} bytes)")
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    results: list[dict[str, Any]] = []
+    for table in soup.find_all("table"):
+        headers = [th.get_text(" ", strip=True).lower() for th in table.find_all("th")]
+        if not headers or not any("retail" in h for h in headers) or not any("total" in h for h in headers):
+            continue
+
+        def col_idx(*exact_or_sub: str) -> int | None:
+            for key in exact_or_sub:
+                for idx, h in enumerate(headers):
+                    if h == key or key in h:
+                        return idx
+            return None
+
+        i_name = col_idx("ipo name", "company", "ipo", "name")
+        i_total = col_idx("total")
+        i_qib = col_idx("qib")
+        i_nii = col_idx("nii")
+        i_bhni = col_idx("bhni", "bnii")
+        i_shni = col_idx("shni", "snii")
+        i_retail = col_idx("retail")
+        if i_name is None:
+            continue
+
+        for tr in table.find_all("tr")[1:]:
+            cols = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+            if len(cols) <= max(i_name, i_total or 0, i_retail or 0):
+                continue
+            raw_name = re.sub(r"\s*GMP\s*:.*$", "", cols[i_name], flags=re.I)
+            name = re.sub(r"\s+", " ", raw_name).strip()
+            if not name or len(name) < 3:
+                continue
+
+            val = lambda idx: parse_number(cols[idx]) if idx is not None and idx < len(cols) else None
+            total_sub = val(i_total)
+            qib_sub = val(i_qib)
+            retail_sub = val(i_retail)
+            nii_sub = val(i_nii) if i_nii is not None and i_nii not in (i_bhni, i_shni) else None
+            if nii_sub is None:
+                bhni, shni = val(i_bhni), val(i_shni)
+                if bhni is not None and shni is not None:
+                    # SEBI NII quota split: 2/3 bNII (>₹10L) and 1/3 sNII (₹2L–₹10L).
+                    nii_sub = round((2 * bhni + shni) / 3, 2)
+
+            if all(v is None for v in (total_sub, qib_sub, nii_sub, retail_sub)):
+                continue
+
+            results.append({
+                "id": slugify(name),
+                "name": name,
+                "totalSub": total_sub,
+                "qibSub": qib_sub,
+                "niiSub": nii_sub,
+                "retailSub": retail_sub,
+                "subSource": source_name,
+            })
+
+    print(f"INFO: Parsed {len(results)} subscription rows from {source_name}")
+    return results
+
+
+def merge_subscriptions(
+    items: list[dict[str, Any]], subs: list[dict[str, Any]], note: str
+) -> int:
+    """Attach scraped subscription figures onto matching IPO rows; returns updated count."""
+    updated = 0
+    used: set[str] = set()
+    for sub in subs:
+        target = find_previous(sub, items, used)
+        if not target:
+            continue
+        used.add(target["id"])
+        changed = False
+        for key in ("totalSub", "qibSub", "niiSub", "retailSub"):
+            if sub.get(key) is not None:
+                target[key] = sub[key]
+                changed = True
+        if changed:
+            target["subNote"] = note
+            updated += 1
+    return updated
+
+
 def load_existing() -> dict[str, Any]:
     if DATA_PATH.exists():
         try:
@@ -306,11 +396,26 @@ def main() -> None:
         ("ipoguru.in", "https://www.ipoguru.in/live-ipo-gmp"),
     ]
 
+    sub_sources = [
+        ("ipoguru.in", "https://www.ipoguru.in/live-ipo-subscription"),
+    ]
+    subs: list[dict[str, Any]] = []
+    sub_note = f"Synced {now_ist}"
+    for sub_name, sub_url in sub_sources:
+        try:
+            subs = scrape_subscription_rows(sub_url, sub_name)
+            if subs:
+                sub_note = f"{sub_name} · {datetime.now(IST).strftime('%d %b, %I:%M %p')}"
+                break
+        except Exception as exc:
+            print(f"WARN: {sub_name} subscriptions failed ({type(exc).__name__}: {exc})")
+
     for source_name, url in sources:
         try:
             fresh = scrape_table_rows(url, source_name)
             if fresh:
                 merged = merge_with_existing(fresh, current.get("ipos", []))
+                sub_updated = merge_subscriptions(merged, subs, sub_note) if subs else 0
                 payload = {
                     "updated_at": now_ist,
                     "last_checked_at": now_ist,
@@ -319,7 +424,7 @@ def main() -> None:
                     "ipos": merged,
                 }
                 DATA_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-                print(f"OK: Updated {len(merged)} IPOs from {source_name} at {now_ist}")
+                print(f"OK: Updated {len(merged)} IPOs from {source_name} ({sub_updated} subscriptions) at {now_ist}")
                 return
             print(f"WARN: {source_name} returned 0 rows, trying next source...")
         except Exception as exc:

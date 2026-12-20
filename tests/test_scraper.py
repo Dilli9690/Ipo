@@ -60,3 +60,45 @@ def test_missing_ipos_are_kept_and_advance_status():
     assert out["old-open"]["status"] == "CLOSED"
     assert "stale" not in out
     assert out["listed"]["status"] == "LISTED"
+
+
+def test_merge_subscriptions_updates_values_and_keeps_missing():
+    items = [
+        {"id": "appl-containers", "name": "APPL Containers", "status": "OPEN", "totalSub": 3.26, "retailSub": None, "qibSub": None, "niiSub": None, "subNote": "Day 2"},
+        {"id": "harit-industries", "name": "Harit Industries", "status": "OPEN", "totalSub": 1.32, "retailSub": None, "qibSub": None, "niiSub": None, "subNote": "Day 2"},
+    ]
+    subs = [
+        {"id": "appl-containers", "name": "APPL Containers", "totalSub": 3.73, "qibSub": 10.71, "niiSub": 0.71, "retailSub": 1.03},
+        {"id": "harit-industries", "name": "Harit Industries", "totalSub": None, "qibSub": None, "niiSub": None, "retailSub": None},
+    ]
+    updated = scraper.merge_subscriptions(items, subs, "ipoguru.in · 20 Dec")
+    assert updated == 1
+    assert items[0]["retailSub"] == 1.03 and items[0]["totalSub"] == 3.73 and items[0]["subNote"] == "ipoguru.in · 20 Dec"
+    assert items[1]["totalSub"] == 1.32 and items[1]["subNote"] == "Day 2"
+
+
+def test_scrape_subscription_rows_parses_bhni_shni_and_nii(monkeypatch):
+    html = """
+    <table>
+      <tr><th>IPO Name</th><th>Total</th><th>QIB</th><th>BHNI</th><th>SHNI</th><th>Retail</th><th>Closes On</th></tr>
+      <tr><td>Anjali Labtech GMP: 49.35%</td><td>2.91x</td><td>0.01x</td><td>5.14x</td><td>9.79x</td><td>2.95x</td><td>22 Dec, 2026</td></tr>
+      <tr><td>Harit Industries GMP: 0.83%</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>21 Dec, 2026</td></tr>
+    </table>
+    <table>
+      <tr><th>IPO Name</th><th>Total</th><th>QIB</th><th>NII</th><th>Retail</th></tr>
+      <tr><td>Apar Advertisers GMP: 1.33%</td><td>1.68x</td><td>1.68x</td><td>1.67x</td><td>1.69x</td></tr>
+    </table>
+    """
+    class DummyResp:
+        status_code = 200
+        text = html
+        def raise_for_status(self): pass
+
+    monkeypatch.setattr(scraper.requests, "get", lambda *a, **kw: DummyResp())
+    rows = scraper.scrape_subscription_rows("https://example.com", "test")
+    assert len(rows) == 2
+    assert rows[0]["name"] == "Anjali Labtech"
+    assert rows[0]["niiSub"] == 6.69 and rows[0]["retailSub"] == 2.95
+    assert rows[1]["name"] == "Apar Advertisers"
+    assert rows[1]["niiSub"] == 1.67 and rows[1]["retailSub"] == 1.69
+
