@@ -75,6 +75,29 @@
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
     .q-bar { background: #6366f1; } .n-bar { background: #f59e0b; } .r-bar { background: #10b981; }
     @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } * { transition: none !important; } }
+    /* Sync loading animation */
+    .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .sync-bar { position: relative; height: 4px; overflow: hidden; border-radius: 999px; background: rgba(16, 185, 129, 0.15); }
+    .sync-bar::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; border-radius: inherit;
+      background: linear-gradient(90deg, transparent, #10b981, transparent); animation: sync-slide 1.3s ease-in-out infinite; }
+    @keyframes sync-slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+    .sync-steps li { color: #64748b; }
+    .sync-steps li::before { content: '○ '; }
+    .sync-steps li.active { color: #10b981; font-weight: 700; }
+    .sync-steps li.active::before { content: '● '; animation: sync-pulse 1s ease-in-out infinite; }
+    .sync-steps li.done { color: #10b981; }
+    .sync-steps li.done::before { content: '✓ '; }
+    @keyframes sync-pulse { 50% { opacity: 0.3; } }
+    body.syncing .view .glass-card { position: relative; overflow: hidden; }
+    body.syncing .view .glass-card::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(100deg, transparent 30%, rgba(16, 185, 129, 0.10) 50%, transparent 70%);
+      background-size: 250% 100%; animation: sync-shimmer 1.6s linear infinite; }
+    @keyframes sync-shimmer { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .spin, .sync-bar::before, .sync-steps li.active::before { animation-duration: 3s; }
+      body.syncing .view .glass-card::after { animation: none; }
+    }
   </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen antialiased safe-pb md:pb-10">
@@ -109,6 +132,13 @@
     </header>
 
     <p id="sync-result" class="hidden" role="status" aria-live="polite"></p>
+    <div id="sync-progress" class="hidden mt-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5" role="status" aria-live="polite">
+      <div class="flex items-center justify-between gap-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <span id="sync-step">Starting the scraper…</span><span id="sync-elapsed" class="tabular-nums opacity-70">0s</span>
+      </div>
+      <div class="sync-bar mt-2"></div>
+      <ol class="sync-steps mt-2 flex gap-4 text-[11px]"><li data-step="1">Start</li><li data-step="2">Scrape GMP</li><li data-step="3">Load data</li></ol>
+    </div>
     <p class="mt-2 px-1 text-[11px] text-slate-500 dark:text-slate-400"><span id="sync-note-text">GMP is unofficial &amp; unregulated · SEBI advisories: 23 Nov &amp; 16 Dec 2026</span> <span id="toast-msg" class="hidden ml-2 text-emerald-600 dark:text-emerald-400 font-semibold"></span></p>
 
     <!-- ==================== HOME ==================== -->
@@ -229,10 +259,9 @@
         <button id="close-settings-btn" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl leading-none font-bold px-2" aria-label="Close">&times;</button>
       </div>
 
-      <section class="space-y-2">
-        <h4 class="text-sm font-bold">Fresh GMP on demand</h4>
-        <p class="text-xs text-slate-500 dark:text-slate-400">The scraper runs automatically every 30 minutes on weekdays (9:30 AM to 6 PM IST). To run it now, open it on GitHub and tap <b>Run workflow</b>. Only the repo owner can. This page refreshes by itself when the new data lands.</p>
-        <a id="run-scraper-link" data-run-scraper href="https://github.com/Dilli9690/Ipo/actions/workflows/update_ipo_data.yml" target="_blank" rel="noopener" class="inline-flex px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Run scraper on GitHub ↗</a>
+      <section class="space-y-1">
+        <h4 class="text-sm font-bold">Sync</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Sync (owner only) opens your Google sync script for a moment, runs the scraper and loads fresh GMP in about a minute (at most one scrape every 5 minutes). Stay signed in to Google with the account that owns the script. It also runs by itself every 30 minutes on weekdays, 9:30 AM to 6 PM IST.</p>
       </section>
 
       <section class="space-y-2 border-t border-slate-200 dark:border-slate-700 pt-4">
@@ -754,23 +783,25 @@
     });
 
     // ---------- Sync ----------
-    // Sync loads the newest scraped data. Fresh scraping is started on GitHub ("Run workflow"),
-    // which only the repo owner can do, so the page needs no token, server or sign-in.
+    // Sync asks the sync server (sync-worker/) to run the scraper on GitHub, waits for it,
+    // then loads the fresh data. The server allows one scrape per 5 minutes; no sign-in needed.
+    const SYNC_API = 'https://script.google.com/macros/s/AKfycbwonNY3hOUpo9PmcmIji682sf3JolMcWj_-g9u4U6guVKbUgKEBkXaO1wtww5GaLI7Zkw/exec';
     const GH_REPO = (() => {
       const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
       const repo = location.pathname.split('/').filter(Boolean)[0];
       return m && repo ? `${m[1]}/${repo}` : 'Dilli9690/Ipo';
     })();
-    const WORKFLOW_URL = `https://github.com/${GH_REPO}/actions/workflows/update_ipo_data.yml`;
-    // The API serves the newest commit at once; raw.githubusercontent and Pages can lag by minutes.
+    // The API serves the newest commit at once but allows only 60 calls an hour. GitHub Pages is
+    // purged on every deploy (about a minute after a scrape); raw.githubusercontent can lag 5 minutes.
+    const PAGES_DATA = `https://${GH_REPO.split('/')[0].toLowerCase()}.github.io/${GH_REPO.split('/')[1]}/data/ipo_data.json`;
     const DATA_SOURCES = [
       { url: `https://api.github.com/repos/${GH_REPO}/contents/data/ipo_data.json?ref=main`, headers: { Accept: 'application/vnd.github.raw+json' } },
+      { url: PAGES_DATA },
       { url: `https://raw.githubusercontent.com/${GH_REPO}/main/data/ipo_data.json` },
       { url: './data/ipo_data.json' }
     ];
     try { localStorage.removeItem('ipo_pulse_sync_token'); } catch (e) {} // retired pasted-token setup
     let lastDataStamp = null;
-    let watch = null;
 
     async function loadPayload() {
       let lastErr;
@@ -803,19 +834,27 @@
       return parts.length ? parts.join(' · ') : 'no GMP changes (grey market is quiet)';
     }
 
-    // Result line under the header. withRun adds the "Run scraper on GitHub" link.
-    function showSyncResult(text, ok = true, withRun = false) {
+    let syncTick = null;
+    // step 0 hides the loader; 1 start, 2 scrape, 3 load.
+    function syncProgress(step, label) {
+      const box = $('sync-progress'), btn = $('refresh-live-btn');
+      if (!step) {
+        box.classList.add('hidden'); document.body.classList.remove('syncing');
+        clearInterval(syncTick); syncTick = null; btn.textContent = '↻ Sync'; return;
+      }
+      if (!syncTick) {
+        const s0 = Date.now(); $('sync-elapsed').textContent = '0s';
+        syncTick = setInterval(() => { $('sync-elapsed').textContent = Math.round((Date.now() - s0) / 1000) + 's'; }, 1000);
+      }
+      $('sync-result').classList.add('hidden'); box.classList.remove('hidden'); document.body.classList.add('syncing');
+      $('sync-step').textContent = label;
+      box.querySelectorAll('[data-step]').forEach(li => { const n = +li.dataset.step; li.className = n < step ? 'done' : n === step ? 'active' : ''; });
+      btn.innerHTML = '<span class="spin">↻</span> ' + ['', 'Starting', 'Scraping', 'Loading'][step] + '…';
+    }
+
+    function showSyncResult(text, ok = true) {
       const el = $('sync-result');
       el.textContent = text;
-      if (withRun) {
-        el.append(' · ');
-        const a = document.createElement('a');
-        a.href = WORKFLOW_URL; a.target = '_blank'; a.rel = 'noopener';
-        a.dataset.runScraper = '';
-        a.className = 'underline font-bold';
-        a.textContent = 'Run scraper on GitHub ↗';
-        el.append(a);
-      }
       el.className = `mt-2 rounded-xl border px-3 py-2 text-xs font-semibold ${ok
         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
         : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'}`;
@@ -835,7 +874,7 @@
 
     async function fetchLiveJson(manual = false) {
       const btn = $('refresh-live-btn');
-      if (manual && !watch) { btn.disabled = true; btn.textContent = '↻ Syncing…'; }
+      if (manual) { btn.disabled = true; syncProgress(3, 'Loading the latest data…'); }
       try {
         const payload = await loadPayload();
         const prevStamp = lastDataStamp, before = ipoData;
@@ -845,49 +884,102 @@
         if (manual) {
           showSyncResult(payload.updated_at && payload.updated_at === prevStamp
             ? 'Already showing the latest scrape (' + payload.updated_at + ')'
-            : 'Loaded scrape from ' + (payload.updated_at || 'unknown time') + ' · ' + describeChanges(before, payload.ipos || []), true, true);
+            : 'Loaded scrape from ' + (payload.updated_at || 'unknown time') + ' · ' + describeChanges(before, payload.ipos || []));
         }
       } catch (e) {
         if (manual) showSyncResult('Could not reach the data feed · showing the built-in data', false);
       } finally {
-        if (manual && !watch) { btn.disabled = false; btn.textContent = '↻ Sync'; }
+        if (manual) { btn.disabled = false; syncProgress(0); }
       }
     }
 
-    // After "Run scraper on GitHub": check every 15 s until a newer scrape lands (up to 6 min).
-    function watchForScrape() {
-      if (watch) return;
-      const btn = $('refresh-live-btn');
-      const startStamp = lastDataStamp, before = ipoData, t0 = Date.now();
-      const stop = () => { clearInterval(watch); watch = null; btn.disabled = false; btn.textContent = '↻ Sync'; };
-      btn.disabled = true;
-      btn.textContent = '↻ Waiting…';
-      showSyncResult('On GitHub, tap "Run workflow" (green button) and come back. This page updates by itself in about a minute.');
-      watch = setInterval(async () => {
-        const secs = Math.round((Date.now() - t0) / 1000);
-        btn.textContent = `↻ Waiting ${secs}s…`;
-        try {
-          const payload = await loadPayload();
-          if (payload.updated_at && payload.updated_at !== startStamp) {
-            stop();
-            applyPayload(payload);
-            if (payload.sync_status) showSyncResult('Scraper ran, but the GMP sites blocked it · kept data from ' + payload.updated_at, false);
-            else showSyncResult('Scraped just now (' + payload.updated_at + ') · ' + describeChanges(before, payload.ipos || []));
-            showToast('Fresh data loaded');
-            return;
-          }
-        } catch (e) {}
-        if (Date.now() - t0 > 6 * 60 * 1000) {
-          stop();
-          showSyncResult('No new scrape arrived. If you started it, check its progress on GitHub', false, true);
-        }
-      }, 15000);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    // Sync is owner-only: the Google Apps Script web app is deployed for "Only myself", so it runs
+    // only in a tab where the owner is signed in to Google. Sync opens it in a small window (that tab
+    // carries the Google sign-in), then watches the public GitHub Actions run list and closes the window.
+    async function latestRuns() {
+      const res = await fetch(`https://api.github.com/repos/${GH_REPO}/actions/workflows/update_ipo_data.yml/runs?per_page=5`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+      return (await res.json()).workflow_runs || [];
     }
 
-    $('refresh-live-btn').addEventListener('click', () => fetchLiveJson(true));
-    // Any "Run scraper on GitHub" link opens GitHub in a new tab and starts watching for the result.
-    document.addEventListener('click', e => { if (e.target.closest('[data-run-scraper]')) { $('settings-modal').classList.add('hidden'); watchForScrape(); } });
-    $('run-scraper-link').href = WORKFLOW_URL;
+    // Minutes since a stamp like "20 Dec 2026, 12:21 AM IST"; null if it can't be read.
+    function stampAgeMin(stamp) {
+      const m = /(\d{1,2}) (\w{3}) (\d{4}), (\d{1,2}):(\d{2}) (AM|PM)/.exec(stamp || '');
+      if (!m) return null;
+      const mon = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3;
+      if (mon < 0 || mon % 1) return null;
+      const h = (+m[4] % 12) + (m[6] === 'PM' ? 12 : 0);
+      const t = Date.UTC(+m[3], mon, +m[1], h, +m[5]) - 330 * 60000; // IST is UTC+5:30
+      return Math.max(0, (Date.now() - t) / 60000);
+    }
+
+    async function syncNow() {
+      const btn = $('refresh-live-btn');
+      if (btn.disabled) return;
+      if (!/^https:/.test(SYNC_API)) return fetchLiveJson(true);
+      // The script starts at most one scrape every 5 minutes. If the data is fresher than that,
+      // a tap would only join the finished run, so say so instead of waiting for nothing.
+      const age = stampAgeMin(lastDataStamp);
+      if (age !== null && age < 4) {
+        showSyncResult(`Already up to date · scraped ${age < 1 ? 'just now' : Math.round(age) + ' min ago'} (${lastDataStamp}). Sync can scrape again in about ${Math.max(1, Math.ceil(5 - age))} min.`);
+        return;
+      }
+      // Open the window inside the click itself so popup blockers allow it.
+      const win = window.open(SYNC_API + '?action=sync', 'ipo_sync', 'width=420,height=320');
+      btn.disabled = true;
+      const before = ipoData;
+      const t0 = Date.now();
+      // The script starts a new run, or joins one begun in the last 5 minutes (its cooldown).
+      // Prefer a brand-new run; after 25 s with none, accept the joined one.
+      const pick = (runs, secs) => runs.find(r => Date.parse(r.created_at) >= t0 - 15000)
+        || (secs >= 25 ? runs.find(r => Date.parse(r.created_at) >= t0 - 330000) : null);
+      const closeWin = () => { try { if (win && !win.closed) win.close(); } catch (e) {} };
+      // GitHub's API allows only 60 calls an hour without sign-in, so watch the Pages copy of the
+      // data (no limit, refreshed on each deploy) for a new timestamp; ask the API only every 30 s.
+      const RAW = PAGES_DATA;
+      const oldStamp = lastDataStamp;
+      let payload = null;
+      try {
+        syncProgress(1, 'Starting the scraper on GitHub…');
+        for (let i = 1; ; i++) {
+          if (Date.now() - t0 > 4 * 60 * 1000) throw new Error('no new data after 4 minutes. Are you signed in to Google with the owner account?');
+          await sleep(5000);
+          const secs = Math.round((Date.now() - t0) / 1000);
+          try {
+            const res = await fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' });
+            const p = res.ok ? await res.json() : null;
+            if (p && p.updated_at && p.updated_at !== oldStamp) { payload = p; break; }
+          } catch (e) {}
+          // Joined a run that had already finished: the data cannot change, so stop waiting.
+          if (secs >= 150 && age !== null && age < 7) { payload = null; break; }
+          if (i % 6 === 0) {
+            try {
+              const run = pick(await latestRuns(), secs);
+              if (run) closeWin();
+              if (run && run.status === 'completed' && run.conclusion !== 'success') throw new Error('the scraper run ' + run.conclusion);
+              if (run && run.status === 'completed') break; // finished, data unchanged (or raw still catching up)
+            } catch (e) { if (/scraper run/.test(e.message)) throw e; }
+          }
+          if (secs >= 10) syncProgress(2, 'Scraping GMP sites and publishing… about 1–2 minutes');
+        }
+        closeWin();
+        syncProgress(3, 'Loading the new data…');
+        if (!payload) payload = await loadPayload();
+        applyPayload(payload);
+        if (payload.sync_status) showSyncResult('Scraper ran, but the GMP sites blocked it · kept data from ' + payload.updated_at, false);
+        else if (payload.updated_at === oldStamp) showSyncResult('Already up to date · latest scrape ' + payload.updated_at);
+        else showSyncResult('Scraped just now (' + payload.updated_at + ') · ' + describeChanges(before, payload.ipos || []));
+      } catch (e) {
+        showSyncResult('Sync failed: ' + e.message, false);
+      } finally {
+        closeWin();
+        btn.disabled = false;
+        syncProgress(0);
+      }
+    }
+    $('refresh-live-btn').addEventListener('click', syncNow);
+    $('refresh-live-btn').title = 'Run the scraper now and load fresh GMP (about 1 minute)';
 
     // ---------- Start ----------
     updateThemeBtn();
