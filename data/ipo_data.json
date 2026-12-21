@@ -1,6 +1,6 @@
 {
-  "updated_at": "21 Dec 2026, 02:06 PM IST",
-  "last_checked_at": "21 Dec 2026, 02:06 PM IST",
+  "updated_at": "21 Dec 2026, 03:20 PM IST",
+  "last_checked_at": "21 Dec 2026, 03:20 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 24,
   "ipos": [
@@ -24,11 +24,11 @@
       "gmpRange": "₹253",
       "gmpPct": 46.94,
       "estListing": 792.0,
-      "totalSub": 11.16,
-      "retailSub": 8.96,
-      "qibSub": 0.07,
-      "niiSub": 31.07,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "totalSub": 13.33,
+      "retailSub": 10.22,
+      "qibSub": 0.21,
+      "niiSub": 38.06,
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "carlsberg-india",
@@ -46,15 +46,15 @@
       "lotSize": 35,
       "minInv": "₹14,875",
       "issueSize": "₹3,672.80 Cr",
-      "gmp": 91.0,
-      "gmpRange": "₹91",
-      "gmpPct": 21.4,
-      "estListing": 516.0,
-      "totalSub": 15.8,
-      "retailSub": 5.81,
-      "qibSub": 19.49,
-      "niiSub": 34.19,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "gmp": 87.0,
+      "gmpRange": "₹87",
+      "gmpPct": 20.5,
+      "estListing": 512.0,
+      "totalSub": 40.11,
+      "retailSub": 6.82,
+      "qibSub": 95.73,
+      "niiSub": 43.66,
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "supreet-chemicals",
@@ -152,13 +152,13 @@
       "issueSize": "₹293.02 Cr",
       "gmp": 7.0,
       "gmpRange": "₹7",
-      "gmpPct": 4.41,
+      "gmpPct": 4.58,
       "estListing": 160.0,
-      "totalSub": 4.46,
-      "retailSub": 1.92,
-      "qibSub": 6.72,
-      "niiSub": 7.36,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "totalSub": 6.57,
+      "retailSub": 2.75,
+      "qibSub": 8.53,
+      "niiSub": 12.86,
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "sagar-defence",
@@ -178,7 +178,7 @@
       "issueSize": "₹3,409.50 Cr",
       "gmp": 4.0,
       "gmpRange": "₹4",
-      "gmpPct": 4.34,
+      "gmpPct": 3.57,
       "estListing": 102.0,
       "totalSub": null,
       "retailSub": null,
@@ -202,15 +202,15 @@
       "lotSize": 18,
       "minInv": "₹14,742",
       "issueSize": "₹306.72 Cr",
-      "gmp": 27.0,
-      "gmpRange": "₹27",
-      "gmpPct": 3.3,
-      "estListing": 846.0,
-      "totalSub": 6.23,
-      "retailSub": 3.34,
-      "qibSub": 11.17,
-      "niiSub": 6.42,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "gmp": 25.0,
+      "gmpRange": "₹25",
+      "gmpPct": 3.05,
+      "estListing": 844.0,
+      "totalSub": 7.7,
+      "retailSub": 4.12,
+      "qibSub": 11.75,
+      "niiSub": 10.66,
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "hotel-polo-towers",
@@ -232,11 +232,11 @@
       "gmpRange": "₹8",
       "gmpPct": 2.8,
       "estListing": 276.0,
-      "totalSub": 0.57,
-      "retailSub": 0.21,
-      "qibSub": 1.0,
-      "niiSub": 0.84,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "totalSub": 0.9,
+      "retailSub": 0.27,
+      "qibSub": 1.71,
+      "niiSub": 1.3,
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "ndr-invit",
@@ -262,7 +262,7 @@
       "retailSub": null,
       "qibSub": 0.0,
       "niiSub": null,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "ecofuel-systems",
@@ -291,32 +291,6 @@
       "subNote": "Synced from ipomarket.in"
     },
     {
-      "id": "harit-industries",
-      "name": "Harit Industries",
-      "type": "SME",
-      "status": "OPEN",
-      "openDate": "2026-12-17",
-      "closeDate": "2026-12-21",
-      "openLabel": "17 Dec",
-      "closeLabel": "21 Dec 2026",
-      "allotmentDate": "22 Dec 2026",
-      "listingDate": "24 Dec 2026",
-      "priceBand": "₹114 – ₹120",
-      "upperPrice": 120.0,
-      "lotSize": 2400,
-      "minInv": "₹2,88,000",
-      "issueSize": "TBA",
-      "gmp": 3.0,
-      "gmpRange": "₹3",
-      "gmpPct": 2.08,
-      "estListing": 123.0,
-      "totalSub": 1.32,
-      "retailSub": null,
-      "qibSub": null,
-      "niiSub": null,
-      "subNote": "Day 2 update"
-    },
-    {
       "id": "apar-advertisers",
       "name": "Apar Advertisers",
       "type": "SME",
@@ -336,11 +310,37 @@
       "gmpRange": "₹1",
       "gmpPct": 1.33,
       "estListing": 76.0,
-      "totalSub": 2.5,
-      "retailSub": 2.64,
+      "totalSub": 2.76,
+      "retailSub": 2.9,
       "qibSub": 1.68,
-      "niiSub": 3.25,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "niiSub": 3.85,
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
+    },
+    {
+      "id": "harit-industries",
+      "name": "Harit Industries",
+      "type": "SME",
+      "status": "OPEN",
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "openLabel": "17 Dec",
+      "closeLabel": "21 Dec 2026",
+      "allotmentDate": "22 Dec 2026",
+      "listingDate": "24 Dec 2026",
+      "priceBand": "₹114 – ₹120",
+      "upperPrice": 120.0,
+      "lotSize": 2400,
+      "minInv": "₹2,88,000",
+      "issueSize": "TBA",
+      "gmp": 1.0,
+      "gmpRange": "₹1",
+      "gmpPct": 0.83,
+      "estListing": 121.0,
+      "totalSub": 1.32,
+      "retailSub": null,
+      "qibSub": null,
+      "niiSub": null,
+      "subNote": "Day 2 update"
     },
     {
       "id": "conceptia-technologies",
@@ -392,7 +392,7 @@
       "retailSub": 0.01,
       "qibSub": 0.0,
       "niiSub": 0.01,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "maharaja-polyfab",
@@ -445,7 +445,7 @@
       "retailSub": 2.64,
       "qibSub": 1.58,
       "niiSub": 1.46,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "atomberg-tech",
@@ -472,7 +472,7 @@
       "retailSub": 82.16,
       "qibSub": 143.61,
       "niiSub": 146.41,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "govindah-nutrition",
@@ -499,7 +499,7 @@
       "retailSub": 2.18,
       "qibSub": 3.88,
       "niiSub": 2.33,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "social-worth-tech",
@@ -526,7 +526,7 @@
       "retailSub": 0.58,
       "qibSub": 7.37,
       "niiSub": 2.1,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "lalbaba-engineering",
@@ -553,7 +553,7 @@
       "retailSub": 16.04,
       "qibSub": 141.11,
       "niiSub": 67.08,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "veritas-finance",
@@ -580,7 +580,7 @@
       "retailSub": 0.16,
       "qibSub": 3.07,
       "niiSub": 0.53,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "incred-holdings",
@@ -607,7 +607,7 @@
       "retailSub": 0.88,
       "qibSub": 13.05,
       "niiSub": 1.77,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     },
     {
       "id": "sobo-films-holdings",
@@ -634,7 +634,7 @@
       "retailSub": 2.54,
       "qibSub": null,
       "niiSub": 0.45,
-      "subNote": "ipoguru.in · 21 Dec, 02:06 PM"
+      "subNote": "ipoguru.in · 21 Dec, 03:20 PM"
     }
   ]
 }
