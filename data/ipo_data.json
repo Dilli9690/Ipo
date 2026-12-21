@@ -1,6 +1,6 @@
 {
-  "updated_at": "21 Dec 2026, 05:10 PM IST",
-  "last_checked_at": "21 Dec 2026, 05:10 PM IST",
+  "updated_at": "21 Dec 2026, 06:18 PM IST",
+  "last_checked_at": "21 Dec 2026, 06:18 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 24,
   "ipos": [
@@ -24,11 +24,11 @@
       "gmpRange": "₹245",
       "gmpPct": 45.5,
       "estListing": 784.0,
-      "totalSub": 15.02,
-      "retailSub": 11.32,
+      "totalSub": 15.05,
+      "retailSub": 11.35,
       "qibSub": 0.22,
-      "niiSub": 43.39,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "niiSub": 43.44,
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "carlsberg-india",
@@ -46,15 +46,15 @@
       "lotSize": 35,
       "minInv": "₹14,875",
       "issueSize": "₹3,672.80 Cr",
-      "gmp": 100.0,
-      "gmpRange": "₹100",
-      "gmpPct": 23.5,
-      "estListing": 525.0,
-      "totalSub": 64.73,
-      "retailSub": 7.8,
+      "gmp": 96.0,
+      "gmpRange": "₹96",
+      "gmpPct": 22.6,
+      "estListing": 521.0,
+      "totalSub": 64.76,
+      "retailSub": 7.84,
       "qibSub": 178.0,
-      "niiSub": 46.56,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "niiSub": 46.57,
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "supreet-chemicals",
@@ -158,7 +158,7 @@
       "retailSub": 4.15,
       "qibSub": 14.38,
       "niiSub": 16.35,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "sagar-defence",
@@ -178,7 +178,7 @@
       "issueSize": "₹3,409.50 Cr",
       "gmp": 4.0,
       "gmpRange": "₹4",
-      "gmpPct": 3.83,
+      "gmpPct": 3.6,
       "estListing": 102.0,
       "totalSub": null,
       "retailSub": null,
@@ -210,7 +210,7 @@
       "retailSub": 4.91,
       "qibSub": 12.43,
       "niiSub": 11.86,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "hotel-polo-towers",
@@ -236,7 +236,7 @@
       "retailSub": 0.35,
       "qibSub": 2.14,
       "niiSub": 1.48,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "ndr-invit",
@@ -258,11 +258,11 @@
       "gmpRange": "₹0",
       "gmpPct": 0.0,
       "estListing": 145.0,
-      "totalSub": 0.23,
+      "totalSub": 0.24,
       "retailSub": null,
       "qibSub": 0.0,
       "niiSub": null,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "ecofuel-systems",
@@ -314,7 +314,7 @@
       "retailSub": 3.28,
       "qibSub": 1.68,
       "niiSub": 4.97,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "conceptia-technologies",
@@ -392,7 +392,7 @@
       "retailSub": 0.02,
       "qibSub": 0.0,
       "niiSub": 0.01,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "maharaja-polyfab",
@@ -445,7 +445,7 @@
       "retailSub": 2.64,
       "qibSub": 1.58,
       "niiSub": 1.46,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "atomberg-tech",
@@ -472,7 +472,7 @@
       "retailSub": 82.16,
       "qibSub": 143.61,
       "niiSub": 146.41,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "govindah-nutrition",
@@ -499,7 +499,7 @@
       "retailSub": 2.18,
       "qibSub": 3.88,
       "niiSub": 2.33,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "social-worth-tech",
@@ -526,7 +526,7 @@
       "retailSub": 0.58,
       "qibSub": 7.37,
       "niiSub": 2.1,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "lalbaba-engineering",
@@ -553,7 +553,7 @@
       "retailSub": 16.04,
       "qibSub": 141.11,
       "niiSub": 67.08,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "veritas-finance",
@@ -580,7 +580,7 @@
       "retailSub": 0.16,
       "qibSub": 3.07,
       "niiSub": 0.53,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "incred-holdings",
@@ -607,7 +607,7 @@
       "retailSub": 0.88,
       "qibSub": 13.05,
       "niiSub": 1.77,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     },
     {
       "id": "sobo-films-holdings",
@@ -634,7 +634,7 @@
       "retailSub": 2.54,
       "qibSub": null,
       "niiSub": 0.45,
-      "subNote": "ipoguru.in · 21 Dec, 05:10 PM"
+      "subNote": "ipoguru.in · 21 Dec, 06:18 PM"
     }
   ]
 }
