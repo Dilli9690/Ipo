@@ -7,6 +7,7 @@ you can see right away in GitHub Actions whether live data changed.
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import re
 import time
@@ -83,6 +84,8 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
             cells = tr.find_all(["th", "td"])
             if len(cells) < 4:
                 continue
+            cell0_text = cells[0].get_text(" ", strip=True)
+            row_type = "SME" if re.search(r"\bSME\b", cell0_text, re.I) else ipo_type
             logo = cells[0].find("div", attrs={"aria-label": re.compile(r"logo$", re.I)})
             if logo:
                 logo.decompose()
@@ -111,10 +114,18 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
             est_raw = col_for("est", "listing", "implied")
             open_label = col_for("open")
             close_label = col_for("close").replace("⏱", "").strip()
+            bidding_raw = col_for("bidding", "issue dates")
             status_raw = col_for("status").upper()
             lot_raw = col_for("lot")
             min_inv_raw = col_for("min", "invest")
-            sub_raw = col_for("subscrib")
+            issue_size_raw = col_for("issue size")
+            sub_raw = col_for("subscri")
+
+            if bidding_raw and not (open_label and close_label):
+                m_range = re.search(r"(\d{1,2}\s+[A-Za-z]{3}(?:\s+\d{4})?)\s*[–-]\s*(\d{1,2}\s+[A-Za-z]{3}(?:\s+\d{4})?)", bidding_raw)
+                if m_range:
+                    open_label = open_label or m_range.group(1)
+                    close_label = close_label or m_range.group(2)
 
             if not open_label and status_raw:
                 m_open = re.search(r"OPENS?\s+(\d{1,2}\s+[A-Z]{3}(?:\s+\d{4})?)", status_raw)
@@ -141,7 +152,16 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
             if est_listing is None and gmp_val is not None and upper_price:
                 est_listing = round(upper_price + gmp_val, 2)
             lot_num = parse_number(lot_raw)
+            if lot_num is None and min_inv_raw:
+                m_sh = re.search(r"(\d[\d,]*)\s*sh", min_inv_raw, re.I)
+                if m_sh:
+                    lot_num = parse_number(m_sh.group(1))
             lot_size = int(lot_num) if lot_num and lot_num > 0 else None
+            if min_inv_raw:
+                m_inv = re.search(r"₹\s*[\d,]+", min_inv_raw)
+                min_inv = m_inv.group(0).replace(" ", "") if m_inv else min_inv_raw
+            else:
+                min_inv = "TBA"
             total_sub = parse_number(sub_raw)
 
             status = "UPCOMING" if "UPCOMING" in status_raw else "OPEN"
@@ -150,7 +170,7 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
             results.append({
                 "id": row_id,
                 "name": name,
-                "type": ipo_type,
+                "type": row_type,
                 "status": status,
                 "openDate": None,
                 "closeDate": None,
@@ -161,8 +181,8 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
                 "priceBand": price_band,
                 "upperPrice": upper_price,
                 "lotSize": lot_size,
-                "minInv": min_inv_raw or "TBA",
-                "issueSize": "TBA",
+                "minInv": min_inv,
+                "issueSize": issue_size_raw or "TBA",
                 "gmp": gmp_val,
                 "gmpRange": f"₹{gmp_val:g}" if gmp_val is not None else "—",
                 "gmpPct": gmp_pct,
@@ -459,6 +479,124 @@ def apply_gmp_pct_fallback(items: list[dict[str, Any]], subs: list[dict[str, Any
     return updated
 
 
+def _fmt_iso_label(iso_str: str | None) -> str | None:
+    if not iso_str:
+        return None
+    try:
+        return date.fromisoformat(iso_str[:10]).strftime("%d %b %Y")
+    except ValueError:
+        return None
+
+
+def scrape_investorgain_backend(
+    url: str = "https://www.investorgain.com/report/live-ipo-gmp/331/",
+) -> list[dict[str, Any]]:
+    """Extract structured backend reportTableData JSON directly from InvestorGain (ignores UI columns)."""
+    print(f"INFO: Fetching investorgain.com backend JSON ({url})...")
+    resp = requests.get(url, headers=HEADERS, timeout=25)
+    print(f"INFO: investorgain.com HTTP {resp.status_code} ({len(resp.text)} bytes)")
+    resp.raise_for_status()
+    text = resp.text
+
+    m_escaped = re.search(r'\\"reportTableData\\"\s*:\s*\[', text)
+    if m_escaped:
+        push_prefix = 'self.__next_f.push([1,'
+        q_start = text.rfind(push_prefix, 0, m_escaped.start())
+        if q_start == -1:
+            return []
+        outer_str, _ = json.JSONDecoder().raw_decode(text, q_start + len(push_prefix))
+        m_inner = re.search(r'"reportTableData"\s*:\s*\[', outer_str)
+        if not m_inner:
+            return []
+        arr, _ = json.JSONDecoder().raw_decode(outer_str, m_inner.end() - 1)
+    else:
+        m_plain = re.search(r'"reportTableData"\s*:\s*\[', text)
+        if not m_plain:
+            print("WARN: investorgain.com reportTableData JSON not found")
+            return []
+        arr, _ = json.JSONDecoder().raw_decode(text, m_plain.end() - 1)
+
+    status_map = {"U": "UPCOMING", "O": "OPEN", "CT": "OPEN", "C": "CLOSED", "L": "LISTED"}
+    results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for item in arr:
+        name = html_lib.unescape(str(item.get("~ipo_name") or "")).strip()
+        if not name or len(name) < 3:
+            continue
+        row_id = slugify(name)
+        if not row_id or row_id in seen_ids:
+            continue
+        seen_ids.add(row_id)
+
+        ipo_type = "SME" if str(item.get("~ipo_category1") or item.get("~IPO_Category") or "").upper() == "SME" else "Mainboard"
+        status = status_map.get(str(item.get("~ipo_status1") or "").upper(), "OPEN")
+        upper_price = parse_number(str(item.get("Price (₹)") or ""))
+        lot_num = parse_number(str(item.get("Lot") or ""))
+        lot_size = int(lot_num) if lot_num and lot_num > 0 else None
+        issue_size = html_lib.unescape(str(item.get("IPO Size") or "")).strip() or "TBA"
+        open_iso = (item.get("~Srt_Open") or "")[:10] or None
+        close_iso = (item.get("~Srt_Close") or "")[:10] or None
+        allotment_label = _fmt_iso_label(item.get("~Srt_BoA_Dt")) or (str(item.get("BoA Dt") or "").strip() or "TBA")
+        listing_label = _fmt_iso_label(item.get("~Str_Listing")) or (str(item.get("Listing") or "").strip() or "TBA")
+
+        gmp_pct = parse_number(str(item.get("~gmp_percent_calc") or ""))
+        gmp_val: float | None = None
+        if gmp_pct is not None and upper_price:
+            gmp_val = round(upper_price * gmp_pct / 100, 1)
+        est_listing = round(upper_price + gmp_val, 2) if (upper_price is not None and gmp_val is not None) else None
+        min_inv = f"₹{int(round(upper_price * lot_size)):,}" if (upper_price and lot_size) else "TBA"
+        total_sub = parse_number(str(item.get("Sub") or ""))
+
+        results.append({
+            "id": row_id,
+            "name": name,
+            "type": ipo_type,
+            "status": status,
+            "openDate": open_iso,
+            "closeDate": close_iso,
+            "openLabel": _fmt_iso_label(open_iso) or (str(item.get("Open") or "").strip() or "TBA"),
+            "closeLabel": _fmt_iso_label(close_iso) or (str(item.get("Close") or "").strip() or "TBA"),
+            "allotmentDate": allotment_label,
+            "listingDate": listing_label,
+            "priceBand": f"₹{upper_price:g}" if upper_price is not None else "TBA",
+            "upperPrice": upper_price,
+            "lotSize": lot_size,
+            "minInv": min_inv,
+            "issueSize": issue_size,
+            "gmp": gmp_val,
+            "gmpRange": f"₹{gmp_val:g}" if gmp_val is not None else "—",
+            "gmpPct": gmp_pct,
+            "estListing": est_listing,
+            "totalSub": total_sub,
+            "retailSub": None,
+            "qibSub": None,
+            "niiSub": None,
+            "subNote": "Synced from investorgain.com backend",
+        })
+
+    print(f"INFO: Parsed {len(results)} backend rows from investorgain.com")
+    return results
+
+
+def enrich_from_backend(items: list[dict[str, Any]], backend_rows: list[dict[str, Any]]) -> int:
+    """Fill missing lotSize, issueSize, minInv, and allotment/listing/open/close dates from backend JSON."""
+    updated = 0
+    used: set[str] = set()
+    for b in backend_rows:
+        target = find_previous(b, items, used)
+        if not target:
+            continue
+        used.add(target["id"])
+        changed = False
+        for key in ("openDate", "closeDate", "openLabel", "closeLabel", "allotmentDate", "listingDate", "lotSize", "minInv", "issueSize"):
+            if target.get(key) in EMPTY and b.get(key) not in EMPTY:
+                target[key] = b[key]
+                changed = True
+        if changed:
+            updated += 1
+    return updated
+
+
 def load_existing() -> dict[str, Any]:
     if DATA_PATH.exists():
         try:
@@ -476,6 +614,7 @@ def main() -> None:
     sources = [
         ("ipomarket.in", "https://www.ipomarket.in/gmp"),
         ("ipomarket.in (home)", "https://www.ipomarket.in/"),
+        ("alphave.in", "https://alphave.in/ipo"),
         ("theipolist.in", "https://theipolist.in/ipo-gmp"),
     ]
 
@@ -493,12 +632,19 @@ def main() -> None:
         except Exception as exc:
             print(f"WARN: {sub_name} subscriptions failed ({type(exc).__name__}: {exc})")
 
+    ig_rows: list[dict[str, Any]] = []
+    try:
+        ig_rows = scrape_investorgain_backend()
+    except Exception as exc:
+        print(f"WARN: investorgain.com backend failed ({type(exc).__name__}: {exc})")
+
     for source_name, url in sources:
         try:
             fresh = fetch_table_rows_with_retry(url, source_name)
             if fresh:
                 merged = merge_with_existing(fresh, current.get("ipos", []))
                 sub_updated = merge_subscriptions(merged, subs, sub_note) if subs else 0
+                meta_updated = enrich_from_backend(merged, ig_rows) if ig_rows else 0
                 payload = {
                     "updated_at": now_ist,
                     "last_checked_at": now_ist,
@@ -507,11 +653,26 @@ def main() -> None:
                     "ipos": merged,
                 }
                 DATA_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-                print(f"OK: Updated {len(merged)} IPOs from {source_name} ({sub_updated} subscriptions) at {now_ist}")
+                print(f"OK: Updated {len(merged)} IPOs from {source_name} ({sub_updated} subs, {meta_updated} enriched) at {now_ist}")
                 return
             print(f"WARN: {source_name} returned 0 rows, trying next source...")
         except Exception as exc:
             print(f"WARN: {source_name} failed ({type(exc).__name__}: {exc})")
+
+    # Backend JSON fallback when visible GMP tables are unavailable.
+    if ig_rows:
+        merged = merge_with_existing(ig_rows, current.get("ipos", []))
+        sub_updated = merge_subscriptions(merged, subs, sub_note) if subs else 0
+        payload = {
+            "updated_at": now_ist,
+            "last_checked_at": now_ist,
+            "source": "investorgain.com backend (fallback)",
+            "count": len(merged),
+            "ipos": merged,
+        }
+        DATA_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"OK: Updated {len(merged)} IPOs from investorgain.com backend ({sub_updated} subs) at {now_ist}")
+        return
 
     # Even if primary GMP pages returned 0 rows, keep statuses fresh and apply subscription/GMP% fallback if available.
     items = finalize(current.get("ipos", []), datetime.now(IST).date())

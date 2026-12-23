@@ -180,3 +180,67 @@ def test_scrape_theipolist_th_row_headers_and_negative_gmp(monkeypatch):
     assert rows[1]["gmp"] == -5.0 and rows[1]["gmpPct"] == -5.0 and rows[1]["openLabel"] == "28 Dec"
 
 
+def test_scrape_alphave_bidding_dates_min_inv_and_sme_chip(monkeypatch):
+    html = """
+    <h2>Current IPOs — live GMP today and subscription status</h2>
+    <table>
+      <tr><th>Company</th><th>Bidding dates</th><th>Price band</th><th>Min invest</th><th>Issue size</th><th>GMP ⓘ</th><th>Subscription</th></tr>
+      <tr>
+        <td><a href="/ipo/eco-fuel">Eco Fuel Systems (India) Limited</a> <span>SME</span></td>
+        <td>21 Dec – 23 Dec Closing today Lists 29 Dec</td><td>₹102–108</td><td>₹2,59,200 2400 sh · 2 lots</td><td>₹64.83 Cr</td><td>₹17 + 15.7 %</td><td>0.97 ×</td>
+      </tr>
+    </table>
+    """
+    class DummyResp:
+        status_code = 200
+        text = html
+        def raise_for_status(self): pass
+
+    monkeypatch.setattr(scraper.requests, "get", lambda *a, **kw: DummyResp())
+    rows = scraper.scrape_table_rows("https://alphave.in/ipo", "alphave.in")
+    assert len(rows) == 1
+    assert rows[0]["name"] == "Eco Fuel Systems (India) Limited" and rows[0]["type"] == "SME"
+    assert rows[0]["openLabel"] == "21 Dec" and rows[0]["closeLabel"] == "23 Dec"
+    assert rows[0]["lotSize"] == 2400 and rows[0]["minInv"] == "₹2,59,200" and rows[0]["issueSize"] == "₹64.83 Cr"
+    assert rows[0]["gmp"] == 17.0 and rows[0]["gmpPct"] == 15.7 and rows[0]["totalSub"] == 0.97
+
+
+def test_scrape_investorgain_backend_and_enrich(monkeypatch):
+    import json
+    inner = json.dumps({
+        "reportTableData": [{
+            "~orderby1": 8240,
+            "~ipo_status1": "O",
+            "~ipo_category1": "IPO",
+            "~ipo_name": "Supreet Chemicals",
+            "Price (₹)": "142",
+            "Lot": "105",
+            "IPO Size": "&#8377;400.00 Cr",
+            "Sub": "0.76x",
+            "~Srt_Open": "2026-12-22",
+            "~Srt_Close": "2026-12-24",
+            "~Srt_BoA_Dt": "2026-12-28",
+            "~Str_Listing": "2026-12-30",
+            "~gmp_percent_calc": "8.45",
+        }]
+    })
+    outer = '<script>self.__next_f.push([1,' + json.dumps("1a:" + inner) + '])</script>'
+
+    class DummyResp:
+        status_code = 200
+        text = outer
+        def raise_for_status(self): pass
+
+    monkeypatch.setattr(scraper.requests, "get", lambda *a, **kw: DummyResp())
+    ig = scraper.scrape_investorgain_backend()
+    assert len(ig) == 1
+    assert ig[0]["name"] == "Supreet Chemicals" and ig[0]["gmp"] == 12.0 and ig[0]["gmpPct"] == 8.45
+    assert ig[0]["allotmentDate"] == "28 Dec 2026" and ig[0]["listingDate"] == "30 Dec 2026"
+    assert ig[0]["lotSize"] == 105 and ig[0]["minInv"] == "₹14,910" and ig[0]["issueSize"] == "₹400.00 Cr"
+
+    target = [{"id": "supreet-chemicals", "name": "Supreet Chemicals", "allotmentDate": "TBA", "listingDate": "TBA", "lotSize": None, "minInv": "TBA", "issueSize": "TBA"}]
+    assert scraper.enrich_from_backend(target, ig) == 1
+    assert target[0]["allotmentDate"] == "28 Dec 2026" and target[0]["lotSize"] == 105
+
+
+
