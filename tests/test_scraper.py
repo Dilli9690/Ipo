@@ -96,9 +96,56 @@ def test_scrape_subscription_rows_parses_bhni_shni_and_nii(monkeypatch):
 
     monkeypatch.setattr(scraper.requests, "get", lambda *a, **kw: DummyResp())
     rows = scraper.scrape_subscription_rows("https://example.com", "test")
-    assert len(rows) == 2
+    assert len(rows) == 3
     assert rows[0]["name"] == "Anjali Labtech"
-    assert rows[0]["niiSub"] == 6.69 and rows[0]["retailSub"] == 2.95
-    assert rows[1]["name"] == "Apar Advertisers"
-    assert rows[1]["niiSub"] == 1.67 and rows[1]["retailSub"] == 1.69
+    assert rows[0]["niiSub"] == 6.69 and rows[0]["retailSub"] == 2.95 and rows[0]["gmpPct"] == 49.35
+    assert rows[1]["name"] == "Harit Industries" and rows[1]["totalSub"] is None and rows[1]["gmpPct"] == 0.83
+    assert rows[2]["name"] == "Apar Advertisers"
+    assert rows[2]["niiSub"] == 1.67 and rows[2]["retailSub"] == 1.69 and rows[2]["gmpPct"] == 1.33
+
+
+def test_scrape_home_table_strips_logo_dedupes_and_parses_gmp_pct(monkeypatch):
+    html = """
+    <h2>Mainboard IPOs</h2>
+    <table>
+      <tr><th>Company</th><th>Status</th><th>Open</th><th>Close</th><th>Price Band</th><th>Lot Size</th><th>Min. Investment</th><th>GMP</th><th>Action</th></tr>
+      <tr>
+        <td><a href="/ipo/krishna"><div aria-label="Krishna Buildspace logo">KB</div>Krishna Buildspace</a></td>
+        <td>OPEN</td><td>22 Dec 2026</td><td>24 Dec 2026 ⏱</td><td>₹129 – ₹136</td><td>110</td><td>₹14,960</td><td>GMP ₹10 ( +7.35% )</td><td>Apply</td>
+      </tr>
+    </table>
+    <h2>Mainboard IPOs</h2>
+    <table>
+      <tr><th>Company</th><th>Status</th><th>Open</th><th>Close</th><th>Price Band</th><th>Lot Size</th><th>Min. Investment</th><th>GMP</th><th>Action</th></tr>
+      <tr>
+        <td><a href="/ipo/krishna"><div aria-label="Krishna Buildspace logo">KB</div>Krishna Buildspace</a></td>
+        <td>OPEN</td><td>22 Dec 2026</td><td>24 Dec 2026 ⏱</td><td>₹129 – ₹136</td><td>110</td><td>₹14,960</td><td>GMP ₹10 ( +7.35% )</td><td>Apply</td>
+      </tr>
+    </table>
+    """
+    class DummyResp:
+        status_code = 200
+        text = html
+        def raise_for_status(self): pass
+
+    monkeypatch.setattr(scraper.requests, "get", lambda *a, **kw: DummyResp())
+    rows = scraper.scrape_table_rows("https://example.com", "home")
+    assert len(rows) == 1
+    assert rows[0]["name"] == "Krishna Buildspace"
+    assert rows[0]["gmp"] == 10.0 and rows[0]["gmpPct"] == 7.35
+    assert rows[0]["lotSize"] == 110 and rows[0]["minInv"] == "₹14,960"
+    assert rows[0]["closeLabel"] == "24 Dec 2026"
+
+
+def test_fetch_table_rows_with_retry_recovers_from_empty_first_response(monkeypatch):
+    calls = []
+    def fake_scrape(url, source_name):
+        calls.append(url)
+        return [] if len(calls) == 1 else [{"id": "a", "name": "Alpha"}]
+
+    monkeypatch.setattr(scraper, "scrape_table_rows", fake_scrape)
+    monkeypatch.setattr(scraper.time, "sleep", lambda *_: None)
+    rows = scraper.fetch_table_rows_with_retry("https://www.ipomarket.in/gmp", "ipomarket.in", attempts=3, delay=0)
+    assert len(rows) == 1 and len(calls) == 2 and "_=" in calls[1]
+
 

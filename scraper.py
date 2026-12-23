@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
@@ -60,6 +61,7 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
     soup = BeautifulSoup(resp.text, "html.parser")
 
     results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
     for table in soup.find_all("table"):
         headers = [th.get_text(" ", strip=True).lower() for th in table.find_all("th")]
         if not headers:
@@ -76,46 +78,60 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
         ipo_type = "SME" if "sme" in heading_text else "Mainboard"
 
         for tr in table.find_all("tr")[1:]:
-            cols = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
-            if len(cols) < 4:
+            tds = tr.find_all("td")
+            if len(tds) < 4:
                 continue
+            logo = tds[0].find("div", attrs={"aria-label": re.compile(r"logo$", re.I)})
+            if logo:
+                logo.decompose()
+            cols = [td.get_text(" ", strip=True) for td in tds]
 
             name = re.sub(r"\s+", " ", cols[0]).strip()
             name = re.sub(r"\b(SME|Mainboard|OPEN|UPCOMING|CLOSED)\b", "", name, flags=re.I).strip()
             if not name or len(name) < 3:
                 continue
+            row_id = slugify(name)
+            if not row_id or row_id in seen_ids:
+                continue
 
-            # Map columns dynamically by header keywords when possible
-            def col_for(*keywords: str, default_idx: int | None = None) -> str:
+            # Map columns dynamically by header keywords (never guess a column when absent).
+            def col_for(*keywords: str, exclude: tuple[str, ...] = ()) -> str:
                 for idx, h in enumerate(headers):
-                    if idx < len(cols) and any(k in h for k in keywords):
+                    if idx < len(cols) and any(k in h for k in keywords) and not any(x in h for x in exclude):
                         return cols[idx]
-                if default_idx is not None and default_idx < len(cols):
-                    return cols[default_idx]
                 return ""
 
-            price_band = col_for("price", "band", default_idx=2) or "TBA"
-            gmp_raw = col_for("gmp", default_idx=3)
-            gmp_pct_raw = col_for("gain", "%", "percent", default_idx=4)
-            est_raw = col_for("est", "listing", default_idx=5)
-            open_label = col_for("open", default_idx=1) or "TBA"
-            close_label = col_for("close", default_idx=8) or "TBA"
-            status_raw = col_for("status", default_idx=7).upper()
+            price_band = col_for("price", "band") or "TBA"
+            gmp_raw = col_for("gmp", exclude=("%", "percent", "gain"))
+            gmp_pct_raw = col_for("gmp %", "gain", "%", "percent")
+            est_raw = col_for("est", "listing")
+            open_label = col_for("open") or "TBA"
+            close_label = col_for("close").replace("⏱", "").strip() or "TBA"
+            status_raw = col_for("status").upper()
+            lot_raw = col_for("lot")
+            min_inv_raw = col_for("min", "invest")
 
             band_nums = re.findall(r"\d+(?:\.\d+)?", price_band.replace(",", ""))
             upper_price = float(band_nums[-1]) if band_nums else None
             gmp_val = parse_number(gmp_raw)
             gmp_pct = parse_number(gmp_pct_raw)
+            if gmp_pct is None and gmp_raw:
+                pct_m = re.search(r"([+-]?\d+(?:\.\d+)?)\s*%", gmp_raw)
+                if pct_m:
+                    gmp_pct = float(pct_m.group(1))
             if gmp_pct is None and gmp_val is not None and upper_price:
                 gmp_pct = round((gmp_val / upper_price) * 100, 2)
             est_listing = parse_number(est_raw)
             if est_listing is None and gmp_val is not None and upper_price:
                 est_listing = round(upper_price + gmp_val, 2)
+            lot_num = parse_number(lot_raw)
+            lot_size = int(lot_num) if lot_num and lot_num > 0 else None
 
             status = "UPCOMING" if "UPCOMING" in status_raw else "OPEN"
+            seen_ids.add(row_id)
 
             results.append({
-                "id": slugify(name),
+                "id": row_id,
                 "name": name,
                 "type": ipo_type,
                 "status": status,
@@ -127,8 +143,8 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
                 "listingDate": "TBA",
                 "priceBand": price_band,
                 "upperPrice": upper_price,
-                "lotSize": None,
-                "minInv": "TBA",
+                "lotSize": lot_size,
+                "minInv": min_inv_raw or "TBA",
                 "issueSize": "TBA",
                 "gmp": gmp_val,
                 "gmpRange": f"₹{gmp_val:g}" if gmp_val is not None else "—",
@@ -143,6 +159,28 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
 
     print(f"INFO: Parsed {len(results)} rows from {source_name}")
     return results
+
+
+def fetch_table_rows_with_retry(
+    url: str, source_name: str, attempts: int = 3, delay: float = 2.0
+) -> list[dict[str, Any]]:
+    """Retry transient 0-row SSR shells or network glitches before falling back."""
+    last_exc: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        fetch_url = url if attempt == 1 else f"{url}{'&' if '?' in url else '?'}_={int(time.time())}"
+        try:
+            rows = scrape_table_rows(fetch_url, source_name)
+            if rows:
+                return rows
+            last_exc = None
+        except Exception as exc:
+            last_exc = exc
+            print(f"WARN: {source_name} attempt {attempt}/{attempts} failed ({type(exc).__name__}: {exc})")
+        if attempt < attempts:
+            time.sleep(delay)
+    if last_exc is not None:
+        raise last_exc
+    return []
 
 
 # Words that sources add or drop inconsistently ("Carlsberg India Limited" vs "Carlsberg India").
@@ -338,7 +376,10 @@ def scrape_subscription_rows(url: str, source_name: str) -> list[dict[str, Any]]
                     # SEBI NII quota split: 2/3 bNII (>₹10L) and 1/3 sNII (₹2L–₹10L).
                     nii_sub = round((2 * bhni + shni) / 3, 2)
 
-            if all(v is None for v in (total_sub, qib_sub, nii_sub, retail_sub)):
+            gmp_pct_m = re.search(r"GMP\s*:\s*([+-]?\d+(?:\.\d+)?)\s*%", cols[i_name], re.I)
+            gmp_pct = float(gmp_pct_m.group(1)) if gmp_pct_m else None
+
+            if all(v is None for v in (total_sub, qib_sub, nii_sub, retail_sub)) and gmp_pct is None:
                 continue
 
             results.append({
@@ -348,6 +389,7 @@ def scrape_subscription_rows(url: str, source_name: str) -> list[dict[str, Any]]
                 "qibSub": qib_sub,
                 "niiSub": nii_sub,
                 "retailSub": retail_sub,
+                "gmpPct": gmp_pct,
                 "subSource": source_name,
             })
 
@@ -377,6 +419,29 @@ def merge_subscriptions(
     return updated
 
 
+def apply_gmp_pct_fallback(items: list[dict[str, Any]], subs: list[dict[str, Any]]) -> int:
+    """Update gmpPct / gmp / estListing from subscription rows when primary GMP pages fail."""
+    updated = 0
+    used: set[str] = set()
+    for sub in subs:
+        if sub.get("gmpPct") is None:
+            continue
+        target = find_previous(sub, items, used)
+        if not target:
+            continue
+        used.add(target["id"])
+        pct = sub["gmpPct"]
+        target["gmpPct"] = pct
+        upper = target.get("upperPrice")
+        if upper:
+            gmp_val = round(upper * pct / 100, 1)
+            target["gmp"] = gmp_val
+            target["gmpRange"] = f"₹{gmp_val:g}"
+            target["estListing"] = round(upper + gmp_val, 2)
+        updated += 1
+    return updated
+
+
 def load_existing() -> dict[str, Any]:
     if DATA_PATH.exists():
         try:
@@ -393,7 +458,7 @@ def main() -> None:
 
     sources = [
         ("ipomarket.in", "https://www.ipomarket.in/gmp"),
-        ("ipoguru.in", "https://www.ipoguru.in/live-ipo-gmp"),
+        ("ipomarket.in (home)", "https://www.ipomarket.in/"),
     ]
 
     sub_sources = [
@@ -412,7 +477,7 @@ def main() -> None:
 
     for source_name, url in sources:
         try:
-            fresh = scrape_table_rows(url, source_name)
+            fresh = fetch_table_rows_with_retry(url, source_name)
             if fresh:
                 merged = merge_with_existing(fresh, current.get("ipos", []))
                 sub_updated = merge_subscriptions(merged, subs, sub_note) if subs else 0
@@ -430,14 +495,28 @@ def main() -> None:
         except Exception as exc:
             print(f"WARN: {source_name} failed ({type(exc).__name__}: {exc})")
 
-    # Even if external sites blocked GitHub Actions IPs, record last_checked_at cleanly
-    # Statuses still roll forward with the calendar (UPCOMING -> OPEN -> CLOSED).
-    current["ipos"] = finalize(current.get("ipos", []), datetime.now(IST).date())
-    current["count"] = len(current["ipos"])
+    # Even if primary GMP pages returned 0 rows, keep statuses fresh and apply subscription/GMP% fallback if available.
+    items = finalize(current.get("ipos", []), datetime.now(IST).date())
+    sub_updated = merge_subscriptions(items, subs, sub_note) if subs else 0
+    gmp_updated = apply_gmp_pct_fallback(items, subs) if subs else 0
+    if gmp_updated:
+        payload = {
+            "updated_at": now_ist,
+            "last_checked_at": now_ist,
+            "source": "ipoguru.in (fallback)",
+            "count": len(items),
+            "ipos": items,
+        }
+        DATA_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"OK: Fallback updated {gmp_updated} GMP% and {sub_updated} subscriptions at {now_ist}")
+        return
+
+    current["ipos"] = items
+    current["count"] = len(items)
     current["last_checked_at"] = now_ist
     current["sync_status"] = f"Fallback snapshot kept (last check failed at {now_ist})"
     DATA_PATH.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"WARN: All sources failed at {now_ist}. Preserved {len(current.get('ipos', []))} existing IPOs and updated last_checked_at.")
+    print(f"WARN: All sources failed at {now_ist}. Preserved {len(items)} existing IPOs and updated last_checked_at.")
 
 
 if __name__ == "__main__":
