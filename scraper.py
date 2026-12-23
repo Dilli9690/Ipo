@@ -42,6 +42,7 @@ def parse_number(raw: str | None) -> float | None:
         return None
     cleaned = (
         raw.replace(",", "")
+        .replace("\u2212", "-")
         .replace("₹", "")
         .replace("Rs.", "")
         .replace("×", "")
@@ -54,16 +55,97 @@ def parse_number(raw: str | None) -> float | None:
     return float(match.group(0)) if match else None
 
 
-def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
-    """Generic resilient parser for Indian IPO GMP tables."""
-    print(f"INFO: Fetching {source_name} ({url})...")
-    resp = requests.get(url, headers=HEADERS, timeout=25)
-    print(f"INFO: {source_name} HTTP {resp.status_code} ({len(resp.text)} bytes)")
-    resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
+def _extract_cell_name(cell0: Any) -> str:
+    logo = cell0.find("div", attrs={"aria-label": re.compile(r"logo$", re.I)})
+    if logo:
+        logo.decompose()
+    name_link = cell0.find("a")
+    raw_name = name_link.get_text(" ", strip=True) if name_link else cell0.get_text(" ", strip=True)
+    name = re.sub(r"\s+", " ", raw_name).strip()
+    return re.sub(r"\b(SME|Mainboard|OPEN|UPCOMING|CLOSED)\b", "", name, flags=re.I).strip()
 
-    results: list[dict[str, Any]] = []
+
+def _parse_listed_table(
+    table: Any, headers: list[str], ipo_type: str, source_name: str
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
+    for tr in table.find_all("tr")[1:]:
+        cells = tr.find_all(["th", "td"])
+        if len(cells) < 4:
+            continue
+        cell0_text = cells[0].get_text(" ", strip=True)
+        row_type = "SME" if re.search(r"\bSME\b", cell0_text, re.I) else ipo_type
+        name = _extract_cell_name(cells[0])
+        if not name or len(name) < 3:
+            continue
+        row_id = slugify(name)
+        if not row_id or row_id in seen_ids:
+            continue
+        cols = [c.get_text(" ", strip=True) for c in cells]
+
+        def col_for(*keywords: str) -> str:
+            for idx, h in enumerate(headers):
+                if idx < len(cols) and any(k in h for k in keywords):
+                    return cols[idx]
+            return ""
+
+        listed_date = col_for("listed") or "TBA"
+        issue_raw = col_for("issue price")
+        gmp_raw = col_for("gmp")
+        listing_price_raw = col_for("listing price")
+        gain_raw = col_for("actual gain", "listing gain")
+
+        actual_gain = parse_number(gain_raw)
+        if actual_gain is None:
+            continue
+
+        gmp_pct = None
+        if gmp_raw:
+            pct_m = re.search(r"([+-]?\d+(?:\.\d+)?)\s*%", gmp_raw)
+            gmp_pct = float(pct_m.group(1)) if pct_m else parse_number(gmp_raw)
+        issue_nums = re.findall(r"\d+(?:\.\d+)?", issue_raw.replace(",", ""))
+        upper_price = float(issue_nums[-1]) if issue_nums else None
+        listing_price = parse_number(listing_price_raw)
+        seen_ids.add(row_id)
+        rows.append({
+            "id": row_id,
+            "name": name,
+            "type": row_type,
+            "status": "LISTED",
+            "openDate": None,
+            "closeDate": None,
+            "openLabel": "TBA",
+            "closeLabel": "TBA",
+            "allotmentDate": "TBA",
+            "listingDate": listed_date,
+            "priceBand": issue_raw or "TBA",
+            "upperPrice": upper_price,
+            "listingPrice": listing_price,
+            "lotSize": None,
+            "minInv": "TBA",
+            "issueSize": "TBA",
+            "gmp": round(upper_price * gmp_pct / 100, 1) if (upper_price and gmp_pct is not None) else None,
+            "gmpRange": "—",
+            "gmpPct": gmp_pct,
+            "estListing": None,
+            "actualGain": actual_gain,
+            "totalSub": None,
+            "retailSub": None,
+            "qibSub": None,
+            "niiSub": None,
+            "subNote": f"Listed gain from {source_name}",
+        })
+    return rows
+
+
+def parse_gmp_soup(soup: BeautifulSoup, source_name: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Parse both active (OPEN/UPCOMING) and recently-listed IPO tables from a page."""
+    results: list[dict[str, Any]] = []
+    listed_results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    seen_listed_ids: set[str] = set()
+
     for table in soup.find_all("table"):
         header_tr = table.find("tr")
         headers = [th.get_text(" ", strip=True).lower() for th in header_tr.find_all("th")] if header_tr else []
@@ -71,14 +153,21 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
             continue
         has_name = any(k in " ".join(headers) for k in ("company", "ipo", "name"))
         has_gmp = any("gmp" in h for h in headers)
-        if not (has_name and has_gmp):
-            continue
+        has_listed = any(k in " ".join(headers) for k in ("actual gain", "listing gain", "listed on"))
 
         heading = table.find_previous(["h1", "h2", "h3", "h4"])
         heading_text = heading.get_text(" ", strip=True).lower() if heading else ""
-        if "recently listed" in heading_text or "closed" in heading_text:
-            continue
         ipo_type = "SME" if "sme" in heading_text else "Mainboard"
+
+        if has_name and (has_listed or "recently listed" in heading_text):
+            for lr in _parse_listed_table(table, headers, ipo_type, source_name):
+                if lr["id"] not in seen_listed_ids:
+                    seen_listed_ids.add(lr["id"])
+                    listed_results.append(lr)
+            continue
+
+        if not (has_name and has_gmp) or "closed" in heading_text:
+            continue
 
         for tr in table.find_all("tr")[1:]:
             cells = tr.find_all(["th", "td"])
@@ -86,20 +175,13 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
                 continue
             cell0_text = cells[0].get_text(" ", strip=True)
             row_type = "SME" if re.search(r"\bSME\b", cell0_text, re.I) else ipo_type
-            logo = cells[0].find("div", attrs={"aria-label": re.compile(r"logo$", re.I)})
-            if logo:
-                logo.decompose()
-            name_link = cells[0].find("a")
-            raw_name = name_link.get_text(" ", strip=True) if name_link else cells[0].get_text(" ", strip=True)
-            cols = [c.get_text(" ", strip=True) for c in cells]
-
-            name = re.sub(r"\s+", " ", raw_name).strip()
-            name = re.sub(r"\b(SME|Mainboard|OPEN|UPCOMING|CLOSED)\b", "", name, flags=re.I).strip()
+            name = _extract_cell_name(cells[0])
             if not name or len(name) < 3:
                 continue
             row_id = slugify(name)
             if not row_id or row_id in seen_ids:
                 continue
+            cols = [c.get_text(" ", strip=True) for c in cells]
 
             # Map columns dynamically by header keywords (never guess a column when absent).
             def col_for(*keywords: str, exclude: tuple[str, ...] = ()) -> str:
@@ -194,21 +276,35 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
                 "subNote": f"Synced from {source_name}",
             })
 
-    print(f"INFO: Parsed {len(results)} rows from {source_name}")
-    return results
+    print(f"INFO: Parsed {len(results)} active, {len(listed_results)} listed rows from {source_name}")
+    return results, listed_results
 
 
-def fetch_table_rows_with_retry(
+def scrape_page_rows(url: str, source_name: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fetch a GMP page once and return both (active_rows, listed_rows)."""
+    print(f"INFO: Fetching {source_name} ({url})...")
+    resp = requests.get(url, headers=HEADERS, timeout=25)
+    print(f"INFO: {source_name} HTTP {resp.status_code} ({len(resp.text)} bytes)")
+    resp.raise_for_status()
+    return parse_gmp_soup(BeautifulSoup(resp.text, "html.parser"), source_name)
+
+
+def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
+    """Generic resilient parser for Indian IPO GMP tables."""
+    return scrape_page_rows(url, source_name)[0]
+
+
+def fetch_page_rows_with_retry(
     url: str, source_name: str, attempts: int = 3, delay: float = 2.0
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Retry transient 0-row SSR shells or network glitches before falling back."""
     last_exc: Exception | None = None
     for attempt in range(1, attempts + 1):
         fetch_url = url if attempt == 1 else f"{url}{'&' if '?' in url else '?'}_={int(time.time())}"
         try:
-            rows = scrape_table_rows(fetch_url, source_name)
-            if rows:
-                return rows
+            active, listed = scrape_page_rows(fetch_url, source_name)
+            if active or listed:
+                return active, listed
             last_exc = None
         except Exception as exc:
             last_exc = exc
@@ -217,7 +313,13 @@ def fetch_table_rows_with_retry(
             time.sleep(delay)
     if last_exc is not None:
         raise last_exc
-    return []
+    return [], []
+
+
+def fetch_table_rows_with_retry(
+    url: str, source_name: str, attempts: int = 3, delay: float = 2.0
+) -> list[dict[str, Any]]:
+    return fetch_page_rows_with_retry(url, source_name, attempts, delay)[0]
 
 
 # Words that sources add or drop inconsistently ("Carlsberg India Limited" vs "Carlsberg India").
@@ -234,14 +336,21 @@ def name_tokens(text: str) -> list[str]:
 
 
 def names_match(a: list[str], b: list[str]) -> bool:
-    """True when the shorter token list is a prefix of the longer one.
-    Tokens match when one starts with the other ("tech" ~ "technologies")."""
+    """True when the shorter token list is a prefix of the longer one,
+    joined compound words match ('ecofuel' ~ 'eco fuel'), or an exact token >=3 chars matches."""
     if not a or not b:
         return False
     short, long_ = (a, b) if len(a) <= len(b) else (b, a)
-    if len(short) == 1 and len(short[0]) < 4:
-        return False  # too ambiguous to match on a single short token
-    return all(x.startswith(y) or y.startswith(x) for x, y in zip(short, long_))
+    if len(short) == 1:
+        tok = short[0]
+        if tok in long_ and (len(tok) >= 4 or (len(tok) == 3 and len(long_) > 1)):
+            return True
+        if len(tok) < 4:
+            return False  # too ambiguous to prefix-match on a single short token
+    if all(x.startswith(y) or y.startswith(x) for x, y in zip(short, long_)):
+        return True
+    ja, jb = "".join(short), "".join(long_)
+    return len(ja) >= 6 and (jb.startswith(ja) or ja.startswith(jb))
 
 
 def find_previous(row: dict[str, Any], existing: list[dict[str, Any]], used: set[str]) -> dict[str, Any] | None:
@@ -327,9 +436,9 @@ def merge_with_existing(
             used.add(prev["id"])
             row["id"], row["name"] = prev["id"], prev.get("name", row["name"])
             for key in (
-                "openDate", "closeDate", "allotmentDate", "listingDate",
+                "openDate", "closeDate", "allotmentDate", "listingDate", "listingPrice",
                 "lotSize", "minInv", "issueSize", "totalSub", "retailSub",
-                "qibSub", "niiSub", "actualGain",
+                "qibSub", "niiSub", "bhniSub", "shniSub", "actualGain",
             ):
                 if row.get(key) in EMPTY and prev.get(key) not in EMPTY:
                     row[key] = prev[key]
@@ -338,6 +447,8 @@ def merge_with_existing(
             for label_key in ("openLabel", "closeLabel"):
                 if prev.get(label_key) not in EMPTY and row.get(label_key) in EMPTY:
                     row[label_key] = prev[label_key]
+            if prev.get("gmpHistory"):
+                row["gmpHistory"] = list(prev["gmpHistory"])
         fill_dates(row, today)
         merged.append(row)
 
@@ -406,12 +517,12 @@ def scrape_subscription_rows(url: str, source_name: str) -> list[dict[str, Any]]
             total_sub = val(i_total)
             qib_sub = val(i_qib)
             retail_sub = val(i_retail)
+            bhni_sub = val(i_bhni)
+            shni_sub = val(i_shni)
             nii_sub = val(i_nii) if i_nii is not None and i_nii not in (i_bhni, i_shni) else None
-            if nii_sub is None:
-                bhni, shni = val(i_bhni), val(i_shni)
-                if bhni is not None and shni is not None:
-                    # SEBI NII quota split: 2/3 bNII (>₹10L) and 1/3 sNII (₹2L–₹10L).
-                    nii_sub = round((2 * bhni + shni) / 3, 2)
+            if nii_sub is None and bhni_sub is not None and shni_sub is not None:
+                # SEBI NII quota split: 2/3 bNII (>₹10L) and 1/3 sNII (₹2L–₹10L).
+                nii_sub = round((2 * bhni_sub + shni_sub) / 3, 2)
 
             gmp_pct_m = re.search(r"GMP\s*:\s*([+-]?\d+(?:\.\d+)?)\s*%", cols[i_name], re.I)
             gmp_pct = float(gmp_pct_m.group(1)) if gmp_pct_m else None
@@ -425,6 +536,8 @@ def scrape_subscription_rows(url: str, source_name: str) -> list[dict[str, Any]]
                 "totalSub": total_sub,
                 "qibSub": qib_sub,
                 "niiSub": nii_sub,
+                "bhniSub": bhni_sub,
+                "shniSub": shni_sub,
                 "retailSub": retail_sub,
                 "gmpPct": gmp_pct,
                 "subSource": source_name,
@@ -446,7 +559,7 @@ def merge_subscriptions(
             continue
         used.add(target["id"])
         changed = False
-        for key in ("totalSub", "qibSub", "niiSub", "retailSub"):
+        for key in ("totalSub", "qibSub", "niiSub", "bhniSub", "shniSub", "retailSub"):
             if sub.get(key) is not None:
                 target[key] = sub[key]
                 changed = True
@@ -597,6 +710,108 @@ def enrich_from_backend(items: list[dict[str, Any]], backend_rows: list[dict[str
     return updated
 
 
+def merge_gmp_consensus(
+    items: list[dict[str, Any]],
+    source_batches: list[tuple[str, list[dict[str, Any]]]],
+    today: date | None = None,
+) -> int:
+    """Attach per-source GMP quotes, compute consensus gmpRange, and add missing active IPOs."""
+    today = today or datetime.now(IST).date()
+    # Add any OPEN/UPCOMING IPO discovered only in secondary sources
+    for src_name, rows in source_batches[1:]:
+        if src_name == "investorgain.com":
+            continue
+        for row in rows:
+            if row.get("status") not in ("OPEN", "UPCOMING"):
+                continue
+            if not find_previous(row, items, set()):
+                new_row = dict(row)
+                fill_dates(new_row, today)
+                items.append(new_row)
+
+    multi_count = 0
+    for item in items:
+        if item.get("status") == "LISTED":
+            continue
+        quotes: dict[str, float] = {}
+        first_valid: dict[str, Any] | None = None
+        for src_name, rows in source_batches:
+            match = find_previous(item, rows, set())
+            if not match or match.get("gmp") is None:
+                continue
+            g = float(match["gmp"])
+            # InvestorGain uses 0.00% as a placeholder when GMP is uncomputed; only keep >0 or when sole source.
+            if src_name == "investorgain.com" and g == 0.0 and quotes:
+                continue
+            quotes[src_name] = g
+            if first_valid is None:
+                first_valid = match
+
+        if quotes:
+            item["gmpSources"] = quotes
+            vals = list(quotes.values())
+            lo, hi = min(vals), max(vals)
+            item["gmpRange"] = f"₹{lo:g}–₹{hi:g}" if lo != hi else f"₹{lo:g}"
+            if item.get("gmp") is None and first_valid is not None:
+                item["gmp"] = first_valid["gmp"]
+                item["gmpPct"] = first_valid.get("gmpPct")
+                item["estListing"] = first_valid.get("estListing")
+            if len(quotes) > 1:
+                multi_count += 1
+    return multi_count
+
+
+def merge_listed_gains(items: list[dict[str, Any]], listed_rows: list[dict[str, Any]]) -> int:
+    """Update newly listed IPOs with actualGain and listingPrice so #listed stays current."""
+    updated = 0
+    seen_targets: set[str] = set()
+    for lr in listed_rows:
+        if lr.get("actualGain") is None:
+            continue
+        target = find_previous(lr, items, set())
+        if target:
+            if target["id"] in seen_targets:
+                # Already updated from a higher-priority source; only backfill missing fields.
+                if lr.get("listingPrice") is not None and target.get("listingPrice") is None:
+                    target["listingPrice"] = lr["listingPrice"]
+                if lr.get("gmpPct") is not None and target.get("gmpPct") is None:
+                    target["gmpPct"] = lr["gmpPct"]
+                continue
+            seen_targets.add(target["id"])
+            target["status"] = "LISTED"
+            target["actualGain"] = lr["actualGain"]
+            if lr.get("listingPrice") is not None:
+                target["listingPrice"] = lr["listingPrice"]
+            if lr.get("listingDate") not in EMPTY and target.get("listingDate") in EMPTY:
+                target["listingDate"] = lr["listingDate"]
+            if lr.get("upperPrice") is not None and target.get("upperPrice") is None:
+                target["upperPrice"] = lr["upperPrice"]
+            if lr.get("gmpPct") is not None and target.get("gmpPct") is None:
+                target["gmpPct"] = lr["gmpPct"]
+            updated += 1
+        else:
+            new_row = dict(lr)
+            items.append(new_row)
+            seen_targets.add(new_row["id"])
+            updated += 1
+    return updated
+
+
+def record_gmp_history(items: list[dict[str, Any]], today: date, max_days: int = 14) -> None:
+    """Record daily GMP snapshots per active IPO for trend sparks."""
+    day_key = today.isoformat()
+    for item in items:
+        if item.get("status") not in ("OPEN", "UPCOMING") or item.get("gmp") is None:
+            continue
+        hist = list(item.get("gmpHistory") or [])
+        entry = {"d": day_key, "gmp": item["gmp"], "pct": item.get("gmpPct")}
+        if hist and hist[-1].get("d") == day_key:
+            hist[-1] = entry
+        else:
+            hist.append(entry)
+        item["gmpHistory"] = hist[-max_days:]
+
+
 def load_existing() -> dict[str, Any]:
     if DATA_PATH.exists():
         try:
@@ -609,6 +824,7 @@ def load_existing() -> dict[str, Any]:
 def main() -> None:
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
     current = load_existing()
+    today = datetime.now(IST).date()
     now_ist = datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST")
 
     sources = [
@@ -638,40 +854,54 @@ def main() -> None:
     except Exception as exc:
         print(f"WARN: investorgain.com backend failed ({type(exc).__name__}: {exc})")
 
+    # Fetch active + listed rows across sources for primary selection + multi-source consensus.
+    primary_name: str | None = None
+    primary_active: list[dict[str, Any]] = []
+    all_listed: list[dict[str, Any]] = []
+    source_batches: list[tuple[str, list[dict[str, Any]]]] = []
+
     for source_name, url in sources:
+        # Skip ipomarket home table if ipomarket.in/gmp already succeeded (same site).
+        if source_name == "ipomarket.in (home)" and primary_name == "ipomarket.in":
+            continue
         try:
-            fresh = fetch_table_rows_with_retry(url, source_name)
-            if fresh:
-                merged = merge_with_existing(fresh, current.get("ipos", []))
-                sub_updated = merge_subscriptions(merged, subs, sub_note) if subs else 0
-                meta_updated = enrich_from_backend(merged, ig_rows) if ig_rows else 0
-                payload = {
-                    "updated_at": now_ist,
-                    "last_checked_at": now_ist,
-                    "source": f"{source_name} (auto-synced)",
-                    "count": len(merged),
-                    "ipos": merged,
-                }
-                DATA_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-                print(f"OK: Updated {len(merged)} IPOs from {source_name} ({sub_updated} subs, {meta_updated} enriched) at {now_ist}")
-                return
-            print(f"WARN: {source_name} returned 0 rows, trying next source...")
+            active, listed = fetch_page_rows_with_retry(url, source_name)
+            all_listed.extend(listed)
+            if active:
+                if primary_name is None:
+                    primary_name = source_name
+                    primary_active = active
+                source_batches.append((source_name, active))
+            else:
+                print(f"WARN: {source_name} returned 0 active rows")
         except Exception as exc:
             print(f"WARN: {source_name} failed ({type(exc).__name__}: {exc})")
 
-    # Backend JSON fallback when visible GMP tables are unavailable.
     if ig_rows:
-        merged = merge_with_existing(ig_rows, current.get("ipos", []))
+        source_batches.append(("investorgain.com", ig_rows))
+
+    if primary_active or ig_rows:
+        base_rows = primary_active or ig_rows
+        base_label = f"{primary_name} (auto-synced)" if primary_name else "investorgain.com backend (fallback)"
+        merged = merge_with_existing(base_rows, current.get("ipos", []), today)
+        consensus_n = merge_gmp_consensus(merged, source_batches, today) if source_batches else 0
+        listed_n = merge_listed_gains(merged, all_listed) if all_listed else 0
         sub_updated = merge_subscriptions(merged, subs, sub_note) if subs else 0
+        meta_updated = enrich_from_backend(merged, ig_rows) if ig_rows else 0
+        record_gmp_history(merged, today)
+        merged = finalize(merged, today)
         payload = {
             "updated_at": now_ist,
             "last_checked_at": now_ist,
-            "source": "investorgain.com backend (fallback)",
+            "source": base_label,
             "count": len(merged),
             "ipos": merged,
         }
         DATA_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"OK: Updated {len(merged)} IPOs from investorgain.com backend ({sub_updated} subs) at {now_ist}")
+        print(
+            f"OK: Updated {len(merged)} IPOs from {base_label} "
+            f"({consensus_n} multi-source GMP, {listed_n} listed, {sub_updated} subs, {meta_updated} enriched) at {now_ist}"
+        )
         return
 
     # Even if primary GMP pages returned 0 rows, keep statuses fresh and apply subscription/GMP% fallback if available.

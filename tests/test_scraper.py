@@ -31,6 +31,8 @@ def test_renamed_ipo_keeps_id_and_metadata():
 def test_abbreviated_tokens_match():
     assert scraper.names_match(scraper.name_tokens("Transline Technologies"), scraper.name_tokens("transline-tech"))
     assert scraper.names_match(scraper.name_tokens("NDR InvIT Trust"), scraper.name_tokens("ndr-invit"))
+    assert scraper.names_match(scraper.name_tokens("Ecofuel Systems India"), scraper.name_tokens("Eco Fuel Systems (India) Limited"))
+    assert scraper.names_match(scraper.name_tokens("Oravel Stays (OYO)"), scraper.name_tokens("OYO"))
     assert not scraper.names_match(scraper.name_tokens("Krishna Buildspace"), scraper.name_tokens("krishna-defence"))
 
 
@@ -141,9 +143,9 @@ def test_fetch_table_rows_with_retry_recovers_from_empty_first_response(monkeypa
     calls = []
     def fake_scrape(url, source_name):
         calls.append(url)
-        return [] if len(calls) == 1 else [{"id": "a", "name": "Alpha"}]
+        return ([], []) if len(calls) == 1 else ([{"id": "a", "name": "Alpha"}], [])
 
-    monkeypatch.setattr(scraper, "scrape_table_rows", fake_scrape)
+    monkeypatch.setattr(scraper, "scrape_page_rows", fake_scrape)
     monkeypatch.setattr(scraper.time, "sleep", lambda *_: None)
     rows = scraper.fetch_table_rows_with_retry("https://www.ipomarket.in/gmp", "ipomarket.in", attempts=3, delay=0)
     assert len(rows) == 1 and len(calls) == 2 and "_=" in calls[1]
@@ -241,6 +243,55 @@ def test_scrape_investorgain_backend_and_enrich(monkeypatch):
     target = [{"id": "supreet-chemicals", "name": "Supreet Chemicals", "allotmentDate": "TBA", "listingDate": "TBA", "lotSize": None, "minInv": "TBA", "issueSize": "TBA"}]
     assert scraper.enrich_from_backend(target, ig) == 1
     assert target[0]["allotmentDate"] == "28 Dec 2026" and target[0]["lotSize"] == 105
+
+
+def test_parse_listed_table_and_merge_listed_gains(monkeypatch):
+    html = """
+    <h2>Recently Listed — Final GMP vs Actual Listing</h2>
+    <table>
+      <tr><th>Company</th><th>Listed</th><th>Issue Price</th><th>Final GMP %</th><th>Listing Price</th><th>Actual Gain</th></tr>
+      <tr><td>Sillverton Industries</td><td>23 Dec 2026</td><td>₹72</td><td>+2.78%</td><td>₹71</td><td>-1.39%</td></tr>
+      <tr><td>Meta Tech Ventures</td><td>22 Dec 2026</td><td>₹77</td><td>+5.19%</td><td>₹61.6</td><td>−20%</td></tr>
+    </table>
+    """
+    class DummyResp:
+        status_code = 200
+        text = html
+        def raise_for_status(self): pass
+
+    monkeypatch.setattr(scraper.requests, "get", lambda *a, **kw: DummyResp())
+    active, listed = scraper.scrape_page_rows("https://example.com", "test")
+    assert active == [] and len(listed) == 2
+    assert listed[0]["actualGain"] == -1.39 and listed[0]["listingPrice"] == 71.0
+    assert listed[1]["actualGain"] == -20.0
+
+    items = [{"id": "sillverton-industries", "name": "Sillverton Industries", "status": "CLOSED", "listingDate": "TBA", "actualGain": None, "gmpPct": 2.78}]
+    assert scraper.merge_listed_gains(items, listed) == 2
+    assert items[0]["status"] == "LISTED" and items[0]["actualGain"] == -1.39 and items[0]["listingDate"] == "23 Dec 2026"
+
+
+def test_merge_gmp_consensus_and_history():
+    items = [{"id": "supreet-chemicals", "name": "Supreet Chemicals", "status": "OPEN", "gmp": 15.0, "gmpPct": 10.56, "gmpRange": "₹15"}]
+    batches = [
+        ("ipomarket.in", [{"id": "supreet-chemicals", "name": "Supreet Chemicals", "status": "OPEN", "gmp": 15.0}]),
+        ("theipolist.in", [{"id": "supreet-chemicals", "name": "Supreet Chemicals", "status": "OPEN", "gmp": 7.0},
+                           {"id": "extra-co", "name": "Extra Co", "status": "UPCOMING", "gmp": 10.0, "openLabel": "28 Dec", "closeLabel": "30 Dec"}]),
+        ("investorgain.com", [{"id": "supreet-chemicals", "name": "Supreet Chemicals", "status": "OPEN", "gmp": 12.0}]),
+    ]
+    assert scraper.merge_gmp_consensus(items, batches, TODAY) == 1
+    assert items[0]["gmpRange"] == "₹7–₹15"
+    assert items[0]["gmpSources"] == {"ipomarket.in": 15.0, "theipolist.in": 7.0, "investorgain.com": 12.0}
+    assert any(x["id"] == "extra-co" for x in items)
+
+    scraper.record_gmp_history(items, date(2026, 12, 22))
+    scraper.record_gmp_history(items, date(2026, 12, 22))  # same day overwrites
+    items[0]["gmp"] = 18.0
+    scraper.record_gmp_history(items, date(2026, 12, 23))
+    assert items[0]["gmpHistory"] == [
+        {"d": "2026-12-22", "gmp": 15.0, "pct": 10.56},
+        {"d": "2026-12-23", "gmp": 18.0, "pct": 10.56},
+    ]
+
 
 
 
