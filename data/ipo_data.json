@@ -1,6 +1,6 @@
 {
   "updated_at": "23 Dec 2026, 07:15 AM IST",
-  "last_checked_at": "23 Dec 2026, 07:15 AM IST",
+  "last_checked_at": "23 Dec 2026, 07:40 AM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 26,
   "ipos": [
@@ -688,5 +688,6 @@
       "niiSub": 0.45,
       "subNote": "ipoguru.in · 23 Dec, 07:15 AM"
     }
-  ]
+  ],
+  "sync_status": "Fallback snapshot kept (last check failed at 23 Dec 2026, 07:40 AM IST)"
 }
