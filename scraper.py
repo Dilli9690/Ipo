@@ -48,6 +48,7 @@ def parse_number(raw: str | None) -> float | None:
         .replace("%", "")
         .strip()
     )
+    cleaned = re.sub(r"([+-])\s+(?=\d)", r"\1", cleaned)
     match = re.search(r"-?\d+(?:\.\d+)?", cleaned)
     return float(match.group(0)) if match else None
 
@@ -63,7 +64,8 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     for table in soup.find_all("table"):
-        headers = [th.get_text(" ", strip=True).lower() for th in table.find_all("th")]
+        header_tr = table.find("tr")
+        headers = [th.get_text(" ", strip=True).lower() for th in header_tr.find_all("th")] if header_tr else []
         if not headers:
             continue
         has_name = any(k in " ".join(headers) for k in ("company", "ipo", "name"))
@@ -78,15 +80,17 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
         ipo_type = "SME" if "sme" in heading_text else "Mainboard"
 
         for tr in table.find_all("tr")[1:]:
-            tds = tr.find_all("td")
-            if len(tds) < 4:
+            cells = tr.find_all(["th", "td"])
+            if len(cells) < 4:
                 continue
-            logo = tds[0].find("div", attrs={"aria-label": re.compile(r"logo$", re.I)})
+            logo = cells[0].find("div", attrs={"aria-label": re.compile(r"logo$", re.I)})
             if logo:
                 logo.decompose()
-            cols = [td.get_text(" ", strip=True) for td in tds]
+            name_link = cells[0].find("a")
+            raw_name = name_link.get_text(" ", strip=True) if name_link else cells[0].get_text(" ", strip=True)
+            cols = [c.get_text(" ", strip=True) for c in cells]
 
-            name = re.sub(r"\s+", " ", cols[0]).strip()
+            name = re.sub(r"\s+", " ", raw_name).strip()
             name = re.sub(r"\b(SME|Mainboard|OPEN|UPCOMING|CLOSED)\b", "", name, flags=re.I).strip()
             if not name or len(name) < 3:
                 continue
@@ -104,12 +108,24 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
             price_band = col_for("price", "band") or "TBA"
             gmp_raw = col_for("gmp", exclude=("%", "percent", "gain"))
             gmp_pct_raw = col_for("gmp %", "gain", "%", "percent")
-            est_raw = col_for("est", "listing")
-            open_label = col_for("open") or "TBA"
-            close_label = col_for("close").replace("⏱", "").strip() or "TBA"
+            est_raw = col_for("est", "listing", "implied")
+            open_label = col_for("open")
+            close_label = col_for("close").replace("⏱", "").strip()
             status_raw = col_for("status").upper()
             lot_raw = col_for("lot")
             min_inv_raw = col_for("min", "invest")
+            sub_raw = col_for("subscrib")
+
+            if not open_label and status_raw:
+                m_open = re.search(r"OPENS?\s+(\d{1,2}\s+[A-Z]{3}(?:\s+\d{4})?)", status_raw)
+                if m_open:
+                    open_label = m_open.group(1).title()
+            if not close_label and status_raw:
+                m_close = re.search(r"CLOSES?\s+(\d{1,2}\s+[A-Z]{3}(?:\s+\d{4})?)", status_raw)
+                if m_close:
+                    close_label = m_close.group(1).title()
+            open_label = open_label or "TBA"
+            close_label = close_label or "TBA"
 
             band_nums = re.findall(r"\d+(?:\.\d+)?", price_band.replace(",", ""))
             upper_price = float(band_nums[-1]) if band_nums else None
@@ -126,6 +142,7 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
                 est_listing = round(upper_price + gmp_val, 2)
             lot_num = parse_number(lot_raw)
             lot_size = int(lot_num) if lot_num and lot_num > 0 else None
+            total_sub = parse_number(sub_raw)
 
             status = "UPCOMING" if "UPCOMING" in status_raw else "OPEN"
             seen_ids.add(row_id)
@@ -150,7 +167,7 @@ def scrape_table_rows(url: str, source_name: str) -> list[dict[str, Any]]:
                 "gmpRange": f"₹{gmp_val:g}" if gmp_val is not None else "—",
                 "gmpPct": gmp_pct,
                 "estListing": est_listing,
-                "totalSub": None,
+                "totalSub": total_sub,
                 "retailSub": None,
                 "qibSub": None,
                 "niiSub": None,
@@ -459,6 +476,7 @@ def main() -> None:
     sources = [
         ("ipomarket.in", "https://www.ipomarket.in/gmp"),
         ("ipomarket.in (home)", "https://www.ipomarket.in/"),
+        ("theipolist.in", "https://theipolist.in/ipo-gmp"),
     ]
 
     sub_sources = [

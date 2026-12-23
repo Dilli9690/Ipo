@@ -149,3 +149,34 @@ def test_fetch_table_rows_with_retry_recovers_from_empty_first_response(monkeypa
     assert len(rows) == 1 and len(calls) == 2 and "_=" in calls[1]
 
 
+def test_scrape_theipolist_th_row_headers_and_negative_gmp(monkeypatch):
+    html = """
+    <h2>Mainboard IPO GMP today</h2>
+    <table>
+      <thead><tr><th>IPO</th><th>Status</th><th>Price band</th><th>GMP</th><th>Implied listing</th><th>Subscribed</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row"><a href="/ipo-details/supreet/gmp">Supreet Chemicals</a></th>
+          <td>Open · Closes 24 Dec</td><td>₹134–142</td><td>+ ₹ 7 4.93 % of price</td><td>₹149</td><td>0.76×</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="/ipo-details/discount/gmp">Discount Co</a></th>
+          <td>Upcoming · Opens 28 Dec</td><td>₹95–100</td><td>- ₹ 5 -5.00 % of price</td><td>₹95</td><td>–</td>
+        </tr>
+      </tbody>
+    </table>
+    """
+    class DummyResp:
+        status_code = 200
+        text = html
+        def raise_for_status(self): pass
+
+    monkeypatch.setattr(scraper.requests, "get", lambda *a, **kw: DummyResp())
+    rows = scraper.scrape_table_rows("https://theipolist.in/ipo-gmp", "theipolist.in")
+    assert len(rows) == 2
+    assert rows[0]["name"] == "Supreet Chemicals" and rows[0]["gmp"] == 7.0 and rows[0]["gmpPct"] == 4.93
+    assert rows[0]["closeLabel"] == "24 Dec" and rows[0]["totalSub"] == 0.76
+    assert rows[1]["name"] == "Discount Co" and rows[1]["status"] == "UPCOMING"
+    assert rows[1]["gmp"] == -5.0 and rows[1]["gmpPct"] == -5.0 and rows[1]["openLabel"] == "28 Dec"
+
+
