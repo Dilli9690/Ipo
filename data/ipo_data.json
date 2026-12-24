@@ -1,6 +1,6 @@
 {
-  "updated_at": "24 Dec 2026, 03:15 PM IST",
-  "last_checked_at": "24 Dec 2026, 03:15 PM IST",
+  "updated_at": "24 Dec 2026, 04:16 PM IST",
+  "last_checked_at": "24 Dec 2026, 04:16 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 33,
   "ipos": [
@@ -24,13 +24,13 @@
       "gmpRange": "₹3.5–₹15",
       "gmpPct": 10.56,
       "estListing": 157.0,
-      "totalSub": 29.63,
-      "retailSub": 12.64,
-      "qibSub": 13.22,
-      "niiSub": 91.15,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
-      "bhniSub": 110.17,
-      "shniSub": 53.12,
+      "totalSub": 41.13,
+      "retailSub": 16.25,
+      "qibSub": 27.38,
+      "niiSub": 117.53,
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
+      "bhniSub": 141.46,
+      "shniSub": 69.68,
       "gmpHistory": [
         {
           "d": "2026-12-23",
@@ -70,13 +70,13 @@
       "gmpRange": "₹2–₹10",
       "gmpPct": 7.35,
       "estListing": 146.0,
-      "totalSub": 4.48,
-      "retailSub": 5.38,
-      "qibSub": 1.19,
-      "niiSub": 6.77,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
-      "bhniSub": 5.17,
-      "shniSub": 9.96,
+      "totalSub": 6.02,
+      "retailSub": 6.72,
+      "qibSub": 1.9,
+      "niiSub": 9.89,
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
+      "bhniSub": 7.95,
+      "shniSub": 13.76,
       "gmpHistory": [
         {
           "d": "2026-12-23",
@@ -160,13 +160,13 @@
       "gmpRange": "₹0.4–₹1",
       "gmpPct": 0.51,
       "estListing": 99.0,
-      "totalSub": 1.48,
-      "retailSub": 2.23,
-      "qibSub": 1.34,
-      "niiSub": 1.26,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
-      "bhniSub": 1.01,
-      "shniSub": 1.75,
+      "totalSub": 1.69,
+      "retailSub": 2.59,
+      "qibSub": 1.4,
+      "niiSub": 1.7,
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
+      "bhniSub": 1.35,
+      "shniSub": 2.39,
       "gmpHistory": [
         {
           "d": "2026-12-23",
@@ -334,11 +334,11 @@
       "gmpRange": "₹0",
       "gmpPct": 0.0,
       "estListing": 84.0,
-      "totalSub": 1.23,
-      "retailSub": 1.73,
+      "totalSub": 1.3,
+      "retailSub": 1.82,
       "qibSub": null,
-      "niiSub": 0.04,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "niiSub": 0.09,
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpHistory": [
         {
           "d": "2026-12-23",
@@ -421,7 +421,7 @@
       "retailSub": 4.46,
       "qibSub": 4.35,
       "niiSub": 2.84,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpHistory": [
         {
           "d": "2026-12-23",
@@ -459,7 +459,7 @@
       "retailSub": 0.24,
       "qibSub": 2.46,
       "niiSub": 3.66,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpHistory": [
         {
           "d": "2026-12-23",
@@ -488,18 +488,18 @@
       "minInv": "₹14,553",
       "issueSize": "₹1,100–₹1,158 Cr",
       "gmp": 271.0,
-      "gmpRange": "₹252–₹271",
+      "gmpRange": "₹255–₹271",
       "gmpPct": 50.28,
       "estListing": 810.0,
       "totalSub": 103.27,
       "retailSub": 25.2,
       "qibSub": 226.58,
       "niiSub": 121.03,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 271.0,
         "theipolist.in": 271.0,
-        "investorgain.com": 252.0
+        "investorgain.com": 255.0
       },
       "bhniSub": 127.28,
       "shniSub": 108.53
@@ -528,7 +528,7 @@
       "retailSub": null,
       "qibSub": 1.69,
       "niiSub": null,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 0.0
       }
@@ -557,7 +557,7 @@
       "retailSub": 10.62,
       "qibSub": 4.93,
       "niiSub": 15.65,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 0.0,
         "theipolist.in": 0.0
@@ -587,7 +587,7 @@
       "retailSub": 7.84,
       "qibSub": 178.0,
       "niiSub": 46.58,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 98.0,
         "theipolist.in": 130.0,
@@ -622,7 +622,7 @@
       "retailSub": 4.16,
       "qibSub": 14.38,
       "niiSub": 16.35,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 7.0,
         "theipolist.in": 6.5,
@@ -657,7 +657,7 @@
       "retailSub": 4.91,
       "qibSub": 12.43,
       "niiSub": 11.86,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 25.0,
         "theipolist.in": 28.0,
@@ -692,7 +692,7 @@
       "retailSub": 0.35,
       "qibSub": 2.14,
       "niiSub": 1.48,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 0.0
       },
@@ -725,7 +725,7 @@
       "retailSub": 0.7,
       "qibSub": 61.44,
       "niiSub": 13.07,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 0.0,
         "theipolist.in": 0.0
@@ -758,7 +758,7 @@
       "retailSub": 2.64,
       "qibSub": 1.58,
       "niiSub": 1.46,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "bhniSub": 1.25,
       "shniSub": 1.88
     },
@@ -787,7 +787,7 @@
       "retailSub": 82.16,
       "qibSub": 143.61,
       "niiSub": 146.41,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "bhniSub": 160.68,
       "shniSub": 117.88
     },
@@ -816,7 +816,7 @@
       "retailSub": 2.18,
       "qibSub": 3.88,
       "niiSub": 2.12,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM"
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM"
     },
     {
       "id": "social-worth-tech",
@@ -843,7 +843,7 @@
       "retailSub": 0.58,
       "qibSub": 7.37,
       "niiSub": 2.1,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "bhniSub": 2.55,
       "shniSub": 1.19
     },
@@ -872,7 +872,7 @@
       "retailSub": 16.04,
       "qibSub": 141.11,
       "niiSub": 67.08,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "bhniSub": 73.58,
       "shniSub": 54.07
     },
@@ -959,7 +959,7 @@
       "retailSub": 2.54,
       "qibSub": null,
       "niiSub": 0.34,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM"
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM"
     },
     {
       "id": "sillverton-industries-limited",
@@ -985,7 +985,7 @@
       "retailSub": 6.09,
       "qibSub": 3.23,
       "niiSub": 16.18,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 2.0,
         "theipolist.in": 1.5,
@@ -1020,7 +1020,7 @@
       "retailSub": 1.07,
       "qibSub": 5.06,
       "niiSub": 1.59,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM",
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM",
       "gmpSources": {
         "alphave.in": 1.0,
         "theipolist.in": 1.0,
@@ -1057,7 +1057,7 @@
       "retailSub": 0.33,
       "qibSub": 1.06,
       "niiSub": 1.97,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM"
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM"
     },
     {
       "id": "meta-tech-ventures",
@@ -1085,7 +1085,7 @@
       "retailSub": 70.65,
       "qibSub": null,
       "niiSub": 58.57,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM"
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM"
     },
     {
       "id": "alps-digital-devices",
@@ -1113,7 +1113,7 @@
       "retailSub": 15.15,
       "qibSub": 24.72,
       "niiSub": 33.96,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM"
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM"
     },
     {
       "id": "dasra-healthcare",
@@ -1141,7 +1141,7 @@
       "retailSub": 2.12,
       "qibSub": 3.76,
       "niiSub": 2.13,
-      "subNote": "ipoguru.in · 24 Dec, 03:15 PM"
+      "subNote": "ipoguru.in · 24 Dec, 04:16 PM"
     }
   ]
 }
