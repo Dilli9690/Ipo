@@ -1,6 +1,6 @@
 {
-  "updated_at": "29 Dec 2026, 05:41 PM IST",
-  "last_checked_at": "29 Dec 2026, 05:41 PM IST",
+  "updated_at": "29 Dec 2026, 07:03 PM IST",
+  "last_checked_at": "29 Dec 2026, 07:03 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 33,
   "ipos": [
@@ -21,7 +21,7 @@
       "minInv": "₹14,840",
       "issueSize": "₹429.07 Cr",
       "gmp": 18.0,
-      "gmpRange": "₹5–₹18",
+      "gmpRange": "₹2.8–₹18",
       "gmpPct": 6.79,
       "estListing": 283.0,
       "totalSub": 1.63,
@@ -65,75 +65,9 @@
       ],
       "gmpSources": {
         "ipomarket.in": 18.0,
-        "alphave.in": 5.0,
+        "alphave.in": 4.0,
         "theipolist.in": 6.0,
-        "investorgain.com": 6.0
-      }
-    },
-    {
-      "id": "oswal-cables",
-      "name": "Oswal Cables",
-      "type": "Mainboard",
-      "status": "OPEN",
-      "openDate": "2026-12-28",
-      "closeDate": "2026-12-30",
-      "openLabel": "28 Dec",
-      "closeLabel": "30 Dec 2026",
-      "allotmentDate": "31 Dec 2026",
-      "listingDate": "04 Jan 2027",
-      "priceBand": "₹100 – ₹106",
-      "upperPrice": 106.0,
-      "lotSize": 141,
-      "minInv": "₹14,946",
-      "issueSize": "₹435.00 Cr",
-      "gmp": 0.0,
-      "gmpRange": "₹0–₹3",
-      "gmpPct": 0.0,
-      "estListing": 106.0,
-      "totalSub": 0.42,
-      "retailSub": 0.56,
-      "qibSub": 0.17,
-      "niiSub": 0.41,
-      "subNote": "ipoguru.in · 28 Dec, 06:18 PM",
-      "bhniSub": 0.36,
-      "shniSub": 0.52,
-      "gmpHistory": [
-        {
-          "d": "2026-12-23",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-24",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-25",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-27",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-28",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-29",
-          "gmp": 0.0,
-          "pct": 0.0
-        }
-      ],
-      "gmpSources": {
-        "ipomarket.in": 0.0,
-        "alphave.in": 2.0,
-        "theipolist.in": 3.0,
-        "investorgain.com": 2.0
+        "investorgain.com": 2.8
       }
     },
     {
@@ -200,6 +134,72 @@
         "alphave.in": 0.0,
         "theipolist.in": 4.0,
         "investorgain.com": 3.0
+      }
+    },
+    {
+      "id": "oswal-cables",
+      "name": "Oswal Cables",
+      "type": "Mainboard",
+      "status": "OPEN",
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "openLabel": "28 Dec",
+      "closeLabel": "30 Dec 2026",
+      "allotmentDate": "31 Dec 2026",
+      "listingDate": "04 Jan 2027",
+      "priceBand": "₹100 – ₹106",
+      "upperPrice": 106.0,
+      "lotSize": 141,
+      "minInv": "₹14,946",
+      "issueSize": "₹435.00 Cr",
+      "gmp": 0.0,
+      "gmpRange": "₹0–₹3",
+      "gmpPct": 0.0,
+      "estListing": 106.0,
+      "totalSub": 0.42,
+      "retailSub": 0.56,
+      "qibSub": 0.17,
+      "niiSub": 0.41,
+      "subNote": "ipoguru.in · 28 Dec, 06:18 PM",
+      "bhniSub": 0.36,
+      "shniSub": 0.52,
+      "gmpHistory": [
+        {
+          "d": "2026-12-23",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-24",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-25",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-27",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-28",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-29",
+          "gmp": 0.0,
+          "pct": 0.0
+        }
+      ],
+      "gmpSources": {
+        "ipomarket.in": 0.0,
+        "alphave.in": 2.0,
+        "theipolist.in": 3.0,
+        "investorgain.com": 2.0
       }
     },
     {
@@ -326,7 +326,7 @@
       "minInv": "₹14,910",
       "issueSize": "₹400.00 Cr",
       "gmp": 15.0,
-      "gmpRange": "₹8–₹9.5",
+      "gmpRange": "₹8–₹10.5",
       "gmpPct": 10.56,
       "estListing": 157.0,
       "totalSub": 42.69,
@@ -351,7 +351,7 @@
       "gmpSources": {
         "alphave.in": 9.5,
         "theipolist.in": 8.0,
-        "investorgain.com": 9.2
+        "investorgain.com": 10.5
       }
     },
     {
@@ -371,7 +371,7 @@
       "minInv": "₹14,960",
       "issueSize": "₹134.64 Cr",
       "gmp": 10.0,
-      "gmpRange": "₹2–₹3",
+      "gmpRange": "₹2–₹3.5",
       "gmpPct": 7.35,
       "estListing": 146.0,
       "totalSub": 6.52,
@@ -396,7 +396,7 @@
       "gmpSources": {
         "alphave.in": 3.0,
         "theipolist.in": 2.0,
-        "investorgain.com": 2.0
+        "investorgain.com": 3.5
       }
     },
     {
