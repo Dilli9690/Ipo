@@ -1,6 +1,6 @@
 {
-  "updated_at": "29 Dec 2026, 04:48 PM IST",
-  "last_checked_at": "29 Dec 2026, 04:48 PM IST",
+  "updated_at": "29 Dec 2026, 05:41 PM IST",
+  "last_checked_at": "29 Dec 2026, 05:41 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 33,
   "ipos": [
@@ -326,7 +326,7 @@
       "minInv": "₹14,910",
       "issueSize": "₹400.00 Cr",
       "gmp": 15.0,
-      "gmpRange": "₹8–₹9.2",
+      "gmpRange": "₹8–₹9.5",
       "gmpPct": 10.56,
       "estListing": 157.0,
       "totalSub": 42.69,
@@ -349,7 +349,7 @@
         }
       ],
       "gmpSources": {
-        "alphave.in": 8.0,
+        "alphave.in": 9.5,
         "theipolist.in": 8.0,
         "investorgain.com": 9.2
       }
@@ -371,7 +371,7 @@
       "minInv": "₹14,960",
       "issueSize": "₹134.64 Cr",
       "gmp": 10.0,
-      "gmpRange": "₹2",
+      "gmpRange": "₹2–₹3",
       "gmpPct": 7.35,
       "estListing": 146.0,
       "totalSub": 6.52,
@@ -394,7 +394,7 @@
         }
       ],
       "gmpSources": {
-        "alphave.in": 2.0,
+        "alphave.in": 3.0,
         "theipolist.in": 2.0,
         "investorgain.com": 2.0
       }
