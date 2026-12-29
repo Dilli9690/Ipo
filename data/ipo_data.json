@@ -1,6 +1,6 @@
 {
-  "updated_at": "29 Dec 2026, 11:14 AM IST",
-  "last_checked_at": "29 Dec 2026, 11:14 AM IST",
+  "updated_at": "29 Dec 2026, 12:37 PM IST",
+  "last_checked_at": "29 Dec 2026, 12:37 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 33,
   "ipos": [
@@ -21,7 +21,7 @@
       "minInv": "₹14,840",
       "issueSize": "₹429.07 Cr",
       "gmp": 18.0,
-      "gmpRange": "₹5–₹18",
+      "gmpRange": "₹4–₹18",
       "gmpPct": 6.79,
       "estListing": 283.0,
       "totalSub": 1.63,
@@ -65,7 +65,7 @@
       ],
       "gmpSources": {
         "ipomarket.in": 18.0,
-        "alphave.in": 5.0,
+        "alphave.in": 4.0,
         "theipolist.in": 6.0,
         "investorgain.com": 6.0
       }
@@ -87,7 +87,7 @@
       "minInv": "₹14,946",
       "issueSize": "₹435.00 Cr",
       "gmp": 0.0,
-      "gmpRange": "₹0–₹4",
+      "gmpRange": "₹0–₹3",
       "gmpPct": 0.0,
       "estListing": 106.0,
       "totalSub": 0.42,
@@ -131,9 +131,9 @@
       ],
       "gmpSources": {
         "ipomarket.in": 0.0,
-        "alphave.in": 4.0,
+        "alphave.in": 3.0,
         "theipolist.in": 3.0,
-        "investorgain.com": 3.0
+        "investorgain.com": 2.0
       }
     },
     {
@@ -326,7 +326,7 @@
       "minInv": "₹14,910",
       "issueSize": "₹400.00 Cr",
       "gmp": 15.0,
-      "gmpRange": "₹8–₹9.5",
+      "gmpRange": "₹8–₹9",
       "gmpPct": 10.56,
       "estListing": 157.0,
       "totalSub": 42.69,
@@ -351,7 +351,7 @@
       "gmpSources": {
         "alphave.in": 9.0,
         "theipolist.in": 8.0,
-        "investorgain.com": 9.5
+        "investorgain.com": 8.0
       }
     },
     {
@@ -416,7 +416,7 @@
       "minInv": "₹14,994",
       "issueSize": "₹3,409.50 Cr",
       "gmp": 1.0,
-      "gmpRange": "₹0.5",
+      "gmpRange": "₹0.3–₹0.5",
       "gmpPct": 0.51,
       "estListing": 99.0,
       "totalSub": 1.74,
@@ -441,7 +441,7 @@
       "gmpSources": {
         "alphave.in": 0.5,
         "theipolist.in": 0.5,
-        "investorgain.com": 0.5
+        "investorgain.com": 0.3
       }
     },
     {
