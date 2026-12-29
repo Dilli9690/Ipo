@@ -1,6 +1,6 @@
 {
-  "updated_at": "29 Dec 2026, 09:19 AM IST",
-  "last_checked_at": "29 Dec 2026, 09:19 AM IST",
+  "updated_at": "29 Dec 2026, 11:14 AM IST",
+  "last_checked_at": "29 Dec 2026, 11:14 AM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 33,
   "ipos": [
@@ -326,7 +326,7 @@
       "minInv": "₹14,910",
       "issueSize": "₹400.00 Cr",
       "gmp": 15.0,
-      "gmpRange": "₹8–₹9",
+      "gmpRange": "₹8–₹9.5",
       "gmpPct": 10.56,
       "estListing": 157.0,
       "totalSub": 42.69,
@@ -351,7 +351,7 @@
       "gmpSources": {
         "alphave.in": 9.0,
         "theipolist.in": 8.0,
-        "investorgain.com": 8.3
+        "investorgain.com": 9.5
       }
     },
     {
@@ -489,7 +489,7 @@
       "id": "ecofuel-systems",
       "name": "Ecofuel Systems India",
       "type": "SME",
-      "status": "CLOSED",
+      "status": "LISTED",
       "openDate": "2026-12-21",
       "closeDate": "2026-12-23",
       "openLabel": "21 Dec",
@@ -518,16 +518,16 @@
         }
       ],
       "gmpSources": {
-        "alphave.in": 3.0,
-        "theipolist.in": 3.0,
         "investorgain.com": 3.0
-      }
+      },
+      "actualGain": -16.67,
+      "listingPrice": 90.0
     },
     {
       "id": "neptune-holidays",
       "name": "Neptune Holidays",
       "type": "SME",
-      "status": "CLOSED",
+      "status": "LISTED",
       "openDate": "2026-12-21",
       "closeDate": "2026-12-23",
       "openLabel": "21 Dec",
@@ -556,8 +556,10 @@
         }
       ],
       "gmpSources": {
-        "alphave.in": 0.0
-      }
+        "investorgain.com": 0.0
+      },
+      "actualGain": 0.0,
+      "listingPrice": 72.0
     },
     {
       "id": "anjali-labtech",
