@@ -1,6 +1,6 @@
 {
-  "updated_at": "30 Dec 2026, 04:10 PM IST",
-  "last_checked_at": "30 Dec 2026, 04:10 PM IST",
+  "updated_at": "30 Dec 2026, 05:07 PM IST",
+  "last_checked_at": "30 Dec 2026, 05:07 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 33,
   "ipos": [
@@ -92,7 +92,7 @@
       "minInv": "₹14,946",
       "issueSize": "₹435.00 Cr",
       "gmp": 0.0,
-      "gmpRange": "₹0–₹2",
+      "gmpRange": "₹0–₹1.5",
       "gmpPct": 0.0,
       "estListing": 106.0,
       "totalSub": 0.42,
@@ -141,7 +141,7 @@
       ],
       "gmpSources": {
         "ipomarket.in": 0.0,
-        "alphave.in": 2.0,
+        "alphave.in": 1.5,
         "theipolist.in": 1.5,
         "investorgain.com": 0.7
       }
