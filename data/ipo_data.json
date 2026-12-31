@@ -1,105 +1,34 @@
 {
-  "updated_at": "30 Dec 2026, 06:14 PM IST",
-  "last_checked_at": "30 Dec 2026, 06:14 PM IST",
-  "source": "ipomarket.in (auto-synced)",
+  "updated_at": "31 Dec 2026, 10:19 AM IST",
+  "last_checked_at": "31 Dec 2026, 10:19 AM IST",
+  "source": "alphave.in (auto-synced)",
   "count": 33,
   "ipos": [
-    {
-      "id": "transline-tech",
-      "name": "Transline Technologies",
-      "type": "Mainboard",
-      "status": "OPEN",
-      "openDate": "2026-12-28",
-      "closeDate": "2026-12-30",
-      "openLabel": "28 Dec",
-      "closeLabel": "30 Dec 2026",
-      "allotmentDate": "31 Dec 2026",
-      "listingDate": "04 Jan 2027",
-      "priceBand": "₹252 – ₹265",
-      "upperPrice": 265.0,
-      "lotSize": 56,
-      "minInv": "₹14,840",
-      "issueSize": "₹429.07 Cr",
-      "gmp": 18.0,
-      "gmpRange": "₹1.7–₹18",
-      "gmpPct": 6.79,
-      "estListing": 283.0,
-      "totalSub": 1.63,
-      "retailSub": 0.63,
-      "qibSub": 0.66,
-      "niiSub": 5.23,
-      "subNote": "ipoguru.in · 28 Dec, 06:18 PM",
-      "bhniSub": 7.25,
-      "shniSub": 1.19,
-      "gmpHistory": [
-        {
-          "d": "2026-12-23",
-          "gmp": 18.0,
-          "pct": 6.79
-        },
-        {
-          "d": "2026-12-24",
-          "gmp": 18.0,
-          "pct": 6.79
-        },
-        {
-          "d": "2026-12-25",
-          "gmp": 18.0,
-          "pct": 6.79
-        },
-        {
-          "d": "2026-12-27",
-          "gmp": 18.0,
-          "pct": 6.79
-        },
-        {
-          "d": "2026-12-28",
-          "gmp": 18.0,
-          "pct": 6.79
-        },
-        {
-          "d": "2026-12-29",
-          "gmp": 18.0,
-          "pct": 6.79
-        },
-        {
-          "d": "2026-12-30",
-          "gmp": 18.0,
-          "pct": 6.79
-        }
-      ],
-      "gmpSources": {
-        "ipomarket.in": 18.0,
-        "alphave.in": 2.75,
-        "theipolist.in": 2.75,
-        "investorgain.com": 1.7
-      }
-    },
     {
       "id": "oswal-cables",
       "name": "Oswal Cables",
       "type": "Mainboard",
-      "status": "OPEN",
+      "status": "CLOSED",
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "openLabel": "28 Dec",
-      "closeLabel": "30 Dec 2026",
+      "closeLabel": "30 Dec",
       "allotmentDate": "31 Dec 2026",
       "listingDate": "04 Jan 2027",
-      "priceBand": "₹100 – ₹106",
+      "priceBand": "₹100–106",
       "upperPrice": 106.0,
       "lotSize": 141,
       "minInv": "₹14,946",
-      "issueSize": "₹435.00 Cr",
-      "gmp": 0.0,
-      "gmpRange": "₹0–₹1.5",
-      "gmpPct": 0.0,
-      "estListing": 106.0,
-      "totalSub": 0.42,
+      "issueSize": "₹453 Cr",
+      "gmp": 1.0,
+      "gmpRange": "₹0.7–₹1",
+      "gmpPct": 0.9,
+      "estListing": 14946.0,
+      "totalSub": 5.892,
       "retailSub": 0.56,
       "qibSub": 0.17,
       "niiSub": 0.41,
-      "subNote": "ipoguru.in · 28 Dec, 06:18 PM",
+      "subNote": "Synced from alphave.in",
       "bhniSub": 0.36,
       "shniSub": 0.52,
       "gmpHistory": [
@@ -140,37 +69,104 @@
         }
       ],
       "gmpSources": {
-        "ipomarket.in": 0.0,
-        "alphave.in": 1.5,
-        "theipolist.in": 1.5,
-        "investorgain.com": 0.7
+        "alphave.in": 1.0,
+        "theipolist.in": 0.7,
+        "investorgain.com": 1.0
+      }
+    },
+    {
+      "id": "conceptia-technologies",
+      "name": "Conceptia Technologies",
+      "type": "SME",
+      "status": "CLOSED",
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "openLabel": "28 Dec",
+      "closeLabel": "30 Dec",
+      "allotmentDate": "31 Dec 2026",
+      "listingDate": "04 Jan 2027",
+      "priceBand": "₹77–81",
+      "upperPrice": 81.0,
+      "lotSize": 3200,
+      "minInv": "₹2,59,200",
+      "issueSize": "₹21.07 Cr",
+      "gmp": 50.0,
+      "gmpRange": "₹50–₹52",
+      "gmpPct": 61.7,
+      "estListing": 259200.0,
+      "totalSub": 965.23,
+      "retailSub": 49.55,
+      "qibSub": null,
+      "niiSub": 56.58,
+      "subNote": "Synced from alphave.in",
+      "gmpHistory": [
+        {
+          "d": "2026-12-23",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-24",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-25",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-27",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-28",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-29",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-30",
+          "gmp": 20.0,
+          "pct": 24.69
+        }
+      ],
+      "gmpSources": {
+        "alphave.in": 50.0,
+        "theipolist.in": 52.0,
+        "investorgain.com": 52.0
       }
     },
     {
       "id": "shriram-food-industry",
       "name": "Shriram Food Industry",
       "type": "Mainboard",
-      "status": "OPEN",
+      "status": "CLOSED",
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "openLabel": "28 Dec",
-      "closeLabel": "30 Dec 2026",
+      "closeLabel": "30 Dec",
       "allotmentDate": "31 Dec 2026",
       "listingDate": "04 Jan 2027",
-      "priceBand": "₹52 – ₹57",
+      "priceBand": "₹52–57",
       "upperPrice": 57.0,
       "lotSize": 260,
       "minInv": "₹14,820",
-      "issueSize": "₹150.43 Cr",
+      "issueSize": "₹150.48 Cr",
       "gmp": 0.0,
-      "gmpRange": "₹0–₹3",
+      "gmpRange": "₹0",
       "gmpPct": 0.0,
-      "estListing": 57.0,
-      "totalSub": 2.82,
+      "estListing": 14820.0,
+      "totalSub": 12.511,
       "retailSub": 0.48,
       "qibSub": 15.6,
       "niiSub": 8.04,
-      "subNote": "ipoguru.in · 28 Dec, 06:18 PM",
+      "subNote": "Synced from alphave.in",
       "bhniSub": 11.53,
       "shniSub": 1.06,
       "gmpHistory": [
@@ -211,105 +207,105 @@
         }
       ],
       "gmpSources": {
-        "ipomarket.in": 0.0,
         "alphave.in": 0.0,
-        "theipolist.in": 3.0
+        "theipolist.in": 0.0
       }
     },
     {
-      "id": "conceptia-technologies",
-      "name": "Conceptia Technologies",
-      "type": "SME",
-      "status": "OPEN",
+      "id": "transline-tech",
+      "name": "Transline Technologies",
+      "type": "Mainboard",
+      "status": "CLOSED",
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "openLabel": "28 Dec",
-      "closeLabel": "30 Dec 2026",
+      "closeLabel": "30 Dec",
       "allotmentDate": "31 Dec 2026",
       "listingDate": "04 Jan 2027",
-      "priceBand": "₹77 – ₹81",
-      "upperPrice": 81.0,
-      "lotSize": 1600,
-      "minInv": "₹129,600",
-      "issueSize": "₹21.07 Cr",
-      "gmp": 20.0,
-      "gmpRange": "₹20–₹45",
-      "gmpPct": 24.69,
-      "estListing": 101.0,
-      "totalSub": 25.97,
-      "retailSub": 49.55,
-      "qibSub": null,
-      "niiSub": 56.58,
-      "subNote": "ipoguru.in · 28 Dec, 06:18 PM",
+      "priceBand": "₹252–265",
+      "upperPrice": 265.0,
+      "lotSize": 56,
+      "minInv": "₹14,840",
+      "issueSize": "₹429.07 Cr",
+      "gmp": 1.75,
+      "gmpRange": "₹1.7–₹1.75",
+      "gmpPct": 0.7,
+      "estListing": 14840.0,
+      "totalSub": 12.201,
+      "retailSub": 0.63,
+      "qibSub": 0.66,
+      "niiSub": 5.23,
+      "subNote": "Synced from alphave.in",
+      "bhniSub": 7.25,
+      "shniSub": 1.19,
       "gmpHistory": [
         {
           "d": "2026-12-23",
-          "gmp": 20.0,
-          "pct": 24.69
+          "gmp": 18.0,
+          "pct": 6.79
         },
         {
           "d": "2026-12-24",
-          "gmp": 20.0,
-          "pct": 24.69
+          "gmp": 18.0,
+          "pct": 6.79
         },
         {
           "d": "2026-12-25",
-          "gmp": 20.0,
-          "pct": 24.69
+          "gmp": 18.0,
+          "pct": 6.79
         },
         {
           "d": "2026-12-27",
-          "gmp": 20.0,
-          "pct": 24.69
+          "gmp": 18.0,
+          "pct": 6.79
         },
         {
           "d": "2026-12-28",
-          "gmp": 20.0,
-          "pct": 24.69
+          "gmp": 18.0,
+          "pct": 6.79
         },
         {
           "d": "2026-12-29",
-          "gmp": 20.0,
-          "pct": 24.69
+          "gmp": 18.0,
+          "pct": 6.79
         },
         {
           "d": "2026-12-30",
-          "gmp": 20.0,
-          "pct": 24.69
+          "gmp": 18.0,
+          "pct": 6.79
         }
       ],
       "gmpSources": {
-        "ipomarket.in": 20.0,
-        "alphave.in": 45.0,
-        "theipolist.in": 45.0,
-        "investorgain.com": 45.0
+        "alphave.in": 1.75,
+        "theipolist.in": 1.75,
+        "investorgain.com": 1.7
       }
     },
     {
       "id": "utazzo-services",
       "name": "Utazzo Services",
       "type": "SME",
-      "status": "OPEN",
+      "status": "CLOSED",
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
-      "openLabel": "28 Dec",
-      "closeLabel": "30 Dec 2026",
+      "openLabel": "24 Dec",
+      "closeLabel": "24 Dec",
       "allotmentDate": "31 Dec 2026",
       "listingDate": "04 Jan 2027",
-      "priceBand": "₹63 – ₹63",
+      "priceBand": "₹63–63",
       "upperPrice": 63.0,
-      "lotSize": 2000,
-      "minInv": "₹126,000",
+      "lotSize": 4000,
+      "minInv": "₹2,52,000",
       "issueSize": "₹17.49 Cr",
       "gmp": null,
       "gmpRange": "—",
       "gmpPct": null,
-      "estListing": null,
+      "estListing": 252000.0,
       "totalSub": null,
       "retailSub": null,
       "qibSub": null,
       "niiSub": null,
-      "subNote": "Synced from ipomarket.in",
+      "subNote": "Synced from alphave.in",
       "gmpHistory": [
         {
           "d": "2026-12-23",
@@ -616,13 +612,13 @@
       "bhniSub": 127.28,
       "shniSub": 108.53,
       "actualGain": 49.8,
-      "listingPrice": 807.0
+      "listingPrice": 807.4
     },
     {
       "id": "ndr-invit",
       "name": "NDR InvIT Trust",
       "type": "Mainboard",
-      "status": "CLOSED",
+      "status": "LISTED",
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "openLabel": "18 Dec",
@@ -645,7 +641,9 @@
       "subNote": "ipoguru.in · 28 Dec, 06:18 PM",
       "gmpSources": {
         "investorgain.com": 0.0
-      }
+      },
+      "actualGain": -3.45,
+      "listingPrice": 140.0
     },
     {
       "id": "apar-advertisers",
