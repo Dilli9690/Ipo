@@ -1,6 +1,6 @@
 {
-  "updated_at": "31 Dec 2026, 04:42 PM IST",
-  "last_checked_at": "31 Dec 2026, 04:42 PM IST",
+  "updated_at": "31 Dec 2026, 05:36 PM IST",
+  "last_checked_at": "31 Dec 2026, 05:36 PM IST",
   "source": "alphave.in (auto-synced)",
   "count": 33,
   "ipos": [
@@ -88,9 +88,9 @@
       "lotSize": 141,
       "minInv": "₹14,946",
       "issueSize": "₹453 Cr",
-      "gmp": 1.0,
-      "gmpRange": "₹0.7–₹1",
-      "gmpPct": 0.9,
+      "gmp": 2.0,
+      "gmpRange": "₹0.7–₹2.5",
+      "gmpPct": 1.9,
       "estListing": 14946.0,
       "totalSub": 5.892,
       "retailSub": 0.56,
@@ -137,9 +137,9 @@
         }
       ],
       "gmpSources": {
-        "alphave.in": 1.0,
+        "alphave.in": 2.0,
         "theipolist.in": 0.7,
-        "investorgain.com": 1.0
+        "investorgain.com": 2.5
       }
     },
     {
