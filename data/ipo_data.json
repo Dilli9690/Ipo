@@ -1,9 +1,147 @@
 {
-  "updated_at": "31 Dec 2026, 01:35 PM IST",
-  "last_checked_at": "31 Dec 2026, 01:35 PM IST",
+  "updated_at": "31 Dec 2026, 02:46 PM IST",
+  "last_checked_at": "31 Dec 2026, 02:46 PM IST",
   "source": "alphave.in (auto-synced)",
   "count": 33,
   "ipos": [
+    {
+      "id": "conceptia-technologies",
+      "name": "Conceptia Technologies",
+      "type": "SME",
+      "status": "CLOSED",
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "openLabel": "28 Dec",
+      "closeLabel": "30 Dec",
+      "allotmentDate": "31 Dec 2026",
+      "listingDate": "04 Jan 2027",
+      "priceBand": "₹77–81",
+      "upperPrice": 81.0,
+      "lotSize": 3200,
+      "minInv": "₹2,59,200",
+      "issueSize": "₹21.07 Cr",
+      "gmp": 50.0,
+      "gmpRange": "₹50–₹52",
+      "gmpPct": 61.7,
+      "estListing": 259200.0,
+      "totalSub": 965.23,
+      "retailSub": 49.55,
+      "qibSub": null,
+      "niiSub": 56.58,
+      "subNote": "Synced from alphave.in",
+      "gmpHistory": [
+        {
+          "d": "2026-12-23",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-24",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-25",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-27",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-28",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-29",
+          "gmp": 20.0,
+          "pct": 24.69
+        },
+        {
+          "d": "2026-12-30",
+          "gmp": 20.0,
+          "pct": 24.69
+        }
+      ],
+      "gmpSources": {
+        "alphave.in": 50.0,
+        "theipolist.in": 52.0,
+        "investorgain.com": 52.0
+      }
+    },
+    {
+      "id": "oswal-cables",
+      "name": "Oswal Cables",
+      "type": "Mainboard",
+      "status": "CLOSED",
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "openLabel": "28 Dec",
+      "closeLabel": "30 Dec",
+      "allotmentDate": "31 Dec 2026",
+      "listingDate": "04 Jan 2027",
+      "priceBand": "₹100–106",
+      "upperPrice": 106.0,
+      "lotSize": 141,
+      "minInv": "₹14,946",
+      "issueSize": "₹453 Cr",
+      "gmp": 1.0,
+      "gmpRange": "₹0.7–₹1",
+      "gmpPct": 0.9,
+      "estListing": 14946.0,
+      "totalSub": 5.892,
+      "retailSub": 0.56,
+      "qibSub": 0.17,
+      "niiSub": 0.41,
+      "subNote": "Synced from alphave.in",
+      "bhniSub": 0.36,
+      "shniSub": 0.52,
+      "gmpHistory": [
+        {
+          "d": "2026-12-23",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-24",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-25",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-27",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-28",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-29",
+          "gmp": 0.0,
+          "pct": 0.0
+        },
+        {
+          "d": "2026-12-30",
+          "gmp": 0.0,
+          "pct": 0.0
+        }
+      ],
+      "gmpSources": {
+        "alphave.in": 1.0,
+        "theipolist.in": 0.7,
+        "investorgain.com": 1.0
+      }
+    },
     {
       "id": "shriram-food-industry",
       "name": "Shriram Food Industry",
@@ -141,144 +279,6 @@
         "alphave.in": 1.75,
         "theipolist.in": 1.75,
         "investorgain.com": 1.7
-      }
-    },
-    {
-      "id": "oswal-cables",
-      "name": "Oswal Cables",
-      "type": "Mainboard",
-      "status": "CLOSED",
-      "openDate": "2026-12-28",
-      "closeDate": "2026-12-30",
-      "openLabel": "28 Dec",
-      "closeLabel": "30 Dec",
-      "allotmentDate": "31 Dec 2026",
-      "listingDate": "04 Jan 2027",
-      "priceBand": "₹100–106",
-      "upperPrice": 106.0,
-      "lotSize": 141,
-      "minInv": "₹14,946",
-      "issueSize": "₹453 Cr",
-      "gmp": 1.0,
-      "gmpRange": "₹0.7–₹1",
-      "gmpPct": 0.9,
-      "estListing": 14946.0,
-      "totalSub": 5.892,
-      "retailSub": 0.56,
-      "qibSub": 0.17,
-      "niiSub": 0.41,
-      "subNote": "Synced from alphave.in",
-      "bhniSub": 0.36,
-      "shniSub": 0.52,
-      "gmpHistory": [
-        {
-          "d": "2026-12-23",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-24",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-25",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-27",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-28",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-29",
-          "gmp": 0.0,
-          "pct": 0.0
-        },
-        {
-          "d": "2026-12-30",
-          "gmp": 0.0,
-          "pct": 0.0
-        }
-      ],
-      "gmpSources": {
-        "alphave.in": 1.0,
-        "theipolist.in": 0.7,
-        "investorgain.com": 1.0
-      }
-    },
-    {
-      "id": "conceptia-technologies",
-      "name": "Conceptia Technologies",
-      "type": "SME",
-      "status": "CLOSED",
-      "openDate": "2026-12-28",
-      "closeDate": "2026-12-30",
-      "openLabel": "28 Dec",
-      "closeLabel": "30 Dec",
-      "allotmentDate": "31 Dec 2026",
-      "listingDate": "04 Jan 2027",
-      "priceBand": "₹77–81",
-      "upperPrice": 81.0,
-      "lotSize": 3200,
-      "minInv": "₹2,59,200",
-      "issueSize": "₹21.07 Cr",
-      "gmp": 50.0,
-      "gmpRange": "₹50–₹52",
-      "gmpPct": 61.7,
-      "estListing": 259200.0,
-      "totalSub": 965.23,
-      "retailSub": 49.55,
-      "qibSub": null,
-      "niiSub": 56.58,
-      "subNote": "Synced from alphave.in",
-      "gmpHistory": [
-        {
-          "d": "2026-12-23",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-24",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-25",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-27",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-28",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-29",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-30",
-          "gmp": 20.0,
-          "pct": 24.69
-        }
-      ],
-      "gmpSources": {
-        "alphave.in": 50.0,
-        "theipolist.in": 52.0,
-        "investorgain.com": 52.0
       }
     },
     {
