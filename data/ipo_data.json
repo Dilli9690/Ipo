@@ -1,77 +1,9 @@
 {
-  "updated_at": "31 Dec 2026, 05:36 PM IST",
-  "last_checked_at": "31 Dec 2026, 05:36 PM IST",
+  "updated_at": "31 Dec 2026, 06:59 PM IST",
+  "last_checked_at": "31 Dec 2026, 06:59 PM IST",
   "source": "alphave.in (auto-synced)",
   "count": 33,
   "ipos": [
-    {
-      "id": "conceptia-technologies",
-      "name": "Conceptia Technologies",
-      "type": "SME",
-      "status": "CLOSED",
-      "openDate": "2026-12-28",
-      "closeDate": "2026-12-30",
-      "openLabel": "28 Dec",
-      "closeLabel": "30 Dec",
-      "allotmentDate": "31 Dec 2026",
-      "listingDate": "04 Jan 2027",
-      "priceBand": "₹77–81",
-      "upperPrice": 81.0,
-      "lotSize": 3200,
-      "minInv": "₹2,59,200",
-      "issueSize": "₹21.07 Cr",
-      "gmp": 50.0,
-      "gmpRange": "₹50–₹52",
-      "gmpPct": 61.7,
-      "estListing": 259200.0,
-      "totalSub": 965.23,
-      "retailSub": 49.55,
-      "qibSub": null,
-      "niiSub": 56.58,
-      "subNote": "Synced from alphave.in",
-      "gmpHistory": [
-        {
-          "d": "2026-12-23",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-24",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-25",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-27",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-28",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-29",
-          "gmp": 20.0,
-          "pct": 24.69
-        },
-        {
-          "d": "2026-12-30",
-          "gmp": 20.0,
-          "pct": 24.69
-        }
-      ],
-      "gmpSources": {
-        "alphave.in": 50.0,
-        "theipolist.in": 52.0,
-        "investorgain.com": 52.0
-      }
-    },
     {
       "id": "oswal-cables",
       "name": "Oswal Cables",
@@ -143,9 +75,9 @@
       }
     },
     {
-      "id": "transline-tech",
-      "name": "Transline Technologies",
-      "type": "Mainboard",
+      "id": "conceptia-technologies",
+      "name": "Conceptia Technologies",
+      "type": "SME",
       "status": "CLOSED",
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
@@ -153,63 +85,61 @@
       "closeLabel": "30 Dec",
       "allotmentDate": "31 Dec 2026",
       "listingDate": "04 Jan 2027",
-      "priceBand": "₹252–265",
-      "upperPrice": 265.0,
-      "lotSize": 56,
-      "minInv": "₹14,840",
-      "issueSize": "₹429.07 Cr",
-      "gmp": 1.75,
-      "gmpRange": "₹1.7–₹1.75",
-      "gmpPct": 0.7,
-      "estListing": 14840.0,
-      "totalSub": 12.201,
-      "retailSub": 0.63,
-      "qibSub": 0.66,
-      "niiSub": 5.23,
+      "priceBand": "₹77–81",
+      "upperPrice": 81.0,
+      "lotSize": 3200,
+      "minInv": "₹2,59,200",
+      "issueSize": "₹21.07 Cr",
+      "gmp": 51.0,
+      "gmpRange": "₹51–₹52",
+      "gmpPct": 63.0,
+      "estListing": 259200.0,
+      "totalSub": 965.23,
+      "retailSub": 49.55,
+      "qibSub": null,
+      "niiSub": 56.58,
       "subNote": "Synced from alphave.in",
-      "bhniSub": 7.25,
-      "shniSub": 1.19,
       "gmpHistory": [
         {
           "d": "2026-12-23",
-          "gmp": 18.0,
-          "pct": 6.79
+          "gmp": 20.0,
+          "pct": 24.69
         },
         {
           "d": "2026-12-24",
-          "gmp": 18.0,
-          "pct": 6.79
+          "gmp": 20.0,
+          "pct": 24.69
         },
         {
           "d": "2026-12-25",
-          "gmp": 18.0,
-          "pct": 6.79
+          "gmp": 20.0,
+          "pct": 24.69
         },
         {
           "d": "2026-12-27",
-          "gmp": 18.0,
-          "pct": 6.79
+          "gmp": 20.0,
+          "pct": 24.69
         },
         {
           "d": "2026-12-28",
-          "gmp": 18.0,
-          "pct": 6.79
+          "gmp": 20.0,
+          "pct": 24.69
         },
         {
           "d": "2026-12-29",
-          "gmp": 18.0,
-          "pct": 6.79
+          "gmp": 20.0,
+          "pct": 24.69
         },
         {
           "d": "2026-12-30",
-          "gmp": 18.0,
-          "pct": 6.79
+          "gmp": 20.0,
+          "pct": 24.69
         }
       ],
       "gmpSources": {
-        "alphave.in": 1.75,
-        "theipolist.in": 1.75,
-        "investorgain.com": 1.7
+        "alphave.in": 51.0,
+        "theipolist.in": 52.0,
+        "investorgain.com": 52.0
       }
     },
     {
@@ -279,6 +209,76 @@
       "gmpSources": {
         "alphave.in": 0.0,
         "theipolist.in": 0.0
+      }
+    },
+    {
+      "id": "transline-tech",
+      "name": "Transline Technologies",
+      "type": "Mainboard",
+      "status": "CLOSED",
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "openLabel": "28 Dec",
+      "closeLabel": "30 Dec",
+      "allotmentDate": "31 Dec 2026",
+      "listingDate": "04 Jan 2027",
+      "priceBand": "₹252–265",
+      "upperPrice": 265.0,
+      "lotSize": 56,
+      "minInv": "₹14,840",
+      "issueSize": "₹429.07 Cr",
+      "gmp": 1.75,
+      "gmpRange": "₹1.7–₹1.75",
+      "gmpPct": 0.7,
+      "estListing": 14840.0,
+      "totalSub": 12.201,
+      "retailSub": 0.63,
+      "qibSub": 0.66,
+      "niiSub": 5.23,
+      "subNote": "Synced from alphave.in",
+      "bhniSub": 7.25,
+      "shniSub": 1.19,
+      "gmpHistory": [
+        {
+          "d": "2026-12-23",
+          "gmp": 18.0,
+          "pct": 6.79
+        },
+        {
+          "d": "2026-12-24",
+          "gmp": 18.0,
+          "pct": 6.79
+        },
+        {
+          "d": "2026-12-25",
+          "gmp": 18.0,
+          "pct": 6.79
+        },
+        {
+          "d": "2026-12-27",
+          "gmp": 18.0,
+          "pct": 6.79
+        },
+        {
+          "d": "2026-12-28",
+          "gmp": 18.0,
+          "pct": 6.79
+        },
+        {
+          "d": "2026-12-29",
+          "gmp": 18.0,
+          "pct": 6.79
+        },
+        {
+          "d": "2026-12-30",
+          "gmp": 18.0,
+          "pct": 6.79
+        }
+      ],
+      "gmpSources": {
+        "alphave.in": 1.75,
+        "theipolist.in": 1.75,
+        "investorgain.com": 1.7
       }
     },
     {
