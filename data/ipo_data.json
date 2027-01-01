@@ -1,6 +1,6 @@
 {
-  "updated_at": "01 Jan 2027, 02:48 PM IST",
-  "last_checked_at": "01 Jan 2027, 02:48 PM IST",
+  "updated_at": "01 Jan 2027, 03:48 PM IST",
+  "last_checked_at": "01 Jan 2027, 03:48 PM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 34,
   "ipos": [
@@ -313,8 +313,7 @@
       ],
       "gmpSources": {
         "alphave.in": 1.5,
-        "theipolist.in": 1.75,
-        "investorgain.com": 1.5
+        "theipolist.in": 1.75
       }
     },
     {
