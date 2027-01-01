@@ -1,6 +1,6 @@
 {
-  "updated_at": "01 Jan 2027, 10:22 AM IST",
-  "last_checked_at": "01 Jan 2027, 10:22 AM IST",
+  "updated_at": "01 Jan 2027, 11:21 AM IST",
+  "last_checked_at": "01 Jan 2027, 11:21 AM IST",
   "source": "ipomarket.in (auto-synced)",
   "count": 34,
   "ipos": [
@@ -11,7 +11,7 @@
       "status": "UPCOMING",
       "openDate": "2027-01-07",
       "closeDate": "2027-01-11",
-      "openLabel": "07 Jan 2027",
+      "openLabel": "07 Jan",
       "closeLabel": "11 Jan 2027",
       "allotmentDate": "12 Jan 2027",
       "listingDate": "14 Jan 2027",
@@ -29,16 +29,16 @@
       "qibSub": null,
       "niiSub": null,
       "subNote": "Synced from ipomarket.in",
-      "gmpSources": {
-        "investorgain.com": 0.0
-      },
       "gmpHistory": [
         {
           "d": "2027-01-01",
           "gmp": 0.0,
           "pct": 0.0
         }
-      ]
+      ],
+      "gmpSources": {
+        "investorgain.com": 0.0
+      }
     },
     {
       "id": "oswal-cables",
@@ -264,7 +264,7 @@
       "minInv": "₹14,840",
       "issueSize": "₹429.07 Cr",
       "gmp": 1.75,
-      "gmpRange": "₹1.7–₹1.75",
+      "gmpRange": "₹1.5–₹1.75",
       "gmpPct": 0.7,
       "estListing": 14840.0,
       "totalSub": 12.201,
@@ -314,7 +314,7 @@
       "gmpSources": {
         "alphave.in": 1.75,
         "theipolist.in": 1.75,
-        "investorgain.com": 1.7
+        "investorgain.com": 1.5
       }
     },
     {
