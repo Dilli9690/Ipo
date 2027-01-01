@@ -1,9 +1,45 @@
 {
-  "updated_at": "31 Dec 2026, 06:59 PM IST",
-  "last_checked_at": "31 Dec 2026, 06:59 PM IST",
-  "source": "alphave.in (auto-synced)",
-  "count": 33,
+  "updated_at": "01 Jan 2027, 10:22 AM IST",
+  "last_checked_at": "01 Jan 2027, 10:22 AM IST",
+  "source": "ipomarket.in (auto-synced)",
+  "count": 34,
   "ipos": [
+    {
+      "id": "nexa-defence-india",
+      "name": "Nexa Defence India",
+      "type": "SME",
+      "status": "UPCOMING",
+      "openDate": "2027-01-07",
+      "closeDate": "2027-01-11",
+      "openLabel": "07 Jan 2027",
+      "closeLabel": "11 Jan 2027",
+      "allotmentDate": "12 Jan 2027",
+      "listingDate": "14 Jan 2027",
+      "priceBand": "₹119 – ₹125",
+      "upperPrice": 125.0,
+      "lotSize": 1000,
+      "minInv": "₹125,000",
+      "issueSize": "₹42.05 Cr",
+      "gmp": 0.0,
+      "gmpRange": "₹0",
+      "gmpPct": 0.0,
+      "estListing": 125.0,
+      "totalSub": null,
+      "retailSub": null,
+      "qibSub": null,
+      "niiSub": null,
+      "subNote": "Synced from ipomarket.in",
+      "gmpSources": {
+        "investorgain.com": 0.0
+      },
+      "gmpHistory": [
+        {
+          "d": "2027-01-01",
+          "gmp": 0.0,
+          "pct": 0.0
+        }
+      ]
+    },
     {
       "id": "oswal-cables",
       "name": "Oswal Cables",
@@ -21,7 +57,7 @@
       "minInv": "₹14,946",
       "issueSize": "₹453 Cr",
       "gmp": 2.0,
-      "gmpRange": "₹0.7–₹2.5",
+      "gmpRange": "₹2–₹2.5",
       "gmpPct": 1.9,
       "estListing": 14946.0,
       "totalSub": 5.892,
@@ -70,7 +106,7 @@
       ],
       "gmpSources": {
         "alphave.in": 2.0,
-        "theipolist.in": 0.7,
+        "theipolist.in": 2.5,
         "investorgain.com": 2.5
       }
     },
